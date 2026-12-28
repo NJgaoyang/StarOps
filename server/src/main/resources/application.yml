@@ -1,0 +1,30 @@
+server:
+  address: ${STAROPS_ADDRESS:127.0.0.1}
+  port: ${STAROPS_PORT:8180}
+  error:
+    include-message: never
+spring:
+  datasource:
+    url: ${STAROPS_MYSQL_URL}
+    username: ${STAROPS_MYSQL_USER}
+    password: ${STAROPS_MYSQL_PASSWORD}
+    hikari:
+      maximum-pool-size: 16
+      connection-init-sql: "SET time_zone = '+08:00'"
+      connection-timeout: 4000
+  flyway:
+    clean-disabled: true
+  task:
+    scheduling:
+      pool:
+        size: 4
+  main:
+    banner-mode: off
+starops:
+  secure: ${STAROPS_SECURE:true}
+  origin: ${STAROPS_ORIGIN:}
+  mode: ${STAROPS_MODE:MOCK}
+  hosts: ${STAROPS_HOSTS:}
+  secret-dir: ${STAROPS_SECRET_DIR:./conf}
+  notifications: ${STAROPS_NOTIFY:false}
+  execution: ${STAROPS_EXECUTION:false}

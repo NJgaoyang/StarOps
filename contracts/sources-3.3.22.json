@@ -1,0 +1,449 @@
+[
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/proc/ProcService.java",
+    "sha": "754ba4d7dc11690490227f33119c839a667aea59",
+    "lines": [
+      "65-66"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/proc/ProcService.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/proc/CurrentGlobalQueryStatisticsProcDir.java",
+    "sha": "14f3c2870acbe4667523237350d3f5a5a99b13c5",
+    "lines": [
+      "69-83"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/proc/CurrentGlobalQueryStatisticsProcDir.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/server/NodeMgr.java",
+    "sha": "112f1bb8e134af16ad282d3d709ad7ca5a0b035b",
+    "lines": [
+      "1114-1140"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/server/NodeMgr.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/sql/ast/ShowProcStmt.java",
+    "sha": "cc910dceccb77079adff6e1351b55dbd7f1fb085",
+    "lines": [
+      "88-98"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/sql/ast/ShowProcStmt.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/proc/CurrentQueryStatisticsProcDir.java",
+    "sha": "575bd96721811a50d17113d54202a2f585ae3ecb",
+    "lines": [
+      "55-70"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/proc/CurrentQueryStatisticsProcDir.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/QueryStatisticsInfo.java",
+    "sha": "d59564106b53ecc47044522917f1d8c04a1212f0",
+    "lines": [
+      "263-279"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/QueryStatisticsInfo.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/util/QueryStatisticsFormatter.java",
+    "sha": "501af57f9317f5b37eb3f83217cb9a8a8140723b",
+    "lines": [
+      "26-50"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/util/QueryStatisticsFormatter.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/util/DebugUtil.java",
+    "sha": "3b84f9602ccb792f5f69bac35e38a613cbc394ae",
+    "lines": [
+      "125-143"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/util/DebugUtil.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/proc/FrontendsProcNode.java",
+    "sha": "5fc938ec5379cc279390e3925021413d71ee4c5d",
+    "lines": [
+      "63-65",
+      "125-127"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/proc/FrontendsProcNode.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/proc/BackendsProcDir.java",
+    "sha": "792a81ec0b7ac82f5c497ee0e8124ed640beeeff",
+    "lines": [
+      "72-79",
+      "217-220"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/proc/BackendsProcDir.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/sql/analyzer/AuthorizerStmtVisitor.java",
+    "sha": "380baf007a45fd61a423fa9db5963f3d115e5ae0",
+    "lines": [
+      "812-839",
+      "1865-1873",
+      "1949-1961"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/sql/analyzer/AuthorizerStmtVisitor.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/metric/MetricRepo.java",
+    "sha": "d95ada19ed6b47b71e2c6786e11159cdf6b09cf7",
+    "lines": [
+      "470",
+      "595",
+      "704-719",
+      "1033-1048"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/metric/MetricRepo.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/metric/PrometheusMetricVisitor.java",
+    "sha": "42cd4e141b4496d32d3060439cc738bc541f7e78",
+    "lines": [
+      "234-248"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/metric/PrometheusMetricVisitor.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/http/rest/MetricsAction.java",
+    "sha": "82c5a5916f008e179b9104c27988bfedc124193f",
+    "lines": [
+      "123-145"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/http/rest/MetricsAction.java"
+  },
+  {
+    "path": "be/src/util/starrocks_metrics.h",
+    "sha": "2cbb67bad25f1a2dd5e1a4c56e04d7b360af3b06",
+    "lines": [
+      "103-104"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/util/starrocks_metrics.h"
+  },
+  {
+    "path": "be/src/util/starrocks_metrics.cpp",
+    "sha": "fcb598d88244d65664cfbbbacf35c71d1c84e78c",
+    "lines": [
+      "44-47",
+      "54",
+      "224"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/util/starrocks_metrics.cpp"
+  },
+  {
+    "path": "be/src/http/action/stream_load.cpp",
+    "sha": "6c449c8996a3e4827a55ba92534391d0d6e758f8",
+    "lines": [
+      "85-88",
+      "133-135",
+      "150-182"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/http/action/stream_load.cpp"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/catalog/system/information/StreamLoadsSystemTable.java",
+    "sha": "bd6480b0c6c90e458ef8184f326f68e694b61b0f",
+    "lines": [
+      "35-59"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/catalog/system/information/StreamLoadsSystemTable.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/load/streamload/StreamLoadTask.java",
+    "sha": "dd45abb31cd1e20f835cdd09d1b5131e2b026bf8",
+    "lines": [
+      "97-105",
+      "246",
+      "1147-1157",
+      "1425-1436",
+      "1610-1647"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/load/streamload/StreamLoadTask.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/load/streamload/StreamLoadMgr.java",
+    "sha": "0845cae578af5c0cf903be84c0008e3794ce963f",
+    "lines": [
+      "430-441"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/load/streamload/StreamLoadMgr.java"
+  },
+  {
+    "path": "be/src/exec/schema_scanner/schema_stream_loads_scanner.cpp",
+    "sha": "d479fc2b29d861d012917764e0b5868b9c9bdca7",
+    "lines": [
+      "268-294"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/exec/schema_scanner/schema_stream_loads_scanner.cpp"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/catalog/system/information/LoadsSystemTable.java",
+    "sha": "b44cba7a6a4af66d7beeb59bc1b178a06eea92c2",
+    "lines": [
+      "34-56"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/catalog/system/information/LoadsSystemTable.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/Config.java",
+    "sha": "d4901e9ad1dc2d129e8202f511071f039784e1c1",
+    "lines": [
+      "360-369",
+      "2502-2517",
+      "2916",
+      "156-166"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/Config.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/http/rest/QueryDetailAction.java",
+    "sha": "99b56b833ce4c49555988e53b44bc1d1c9afde67",
+    "lines": [
+      "55-72"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/http/rest/QueryDetailAction.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/http/rest/RestBaseAction.java",
+    "sha": "82dc95a985255b52f65c747ae6570ce40e028df2",
+    "lines": [
+      "134-167"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/http/rest/RestBaseAction.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/QueryDetailQueue.java",
+    "sha": "c1a28f75d6ca5b15902dca2a9223334d32ee0969",
+    "lines": [
+      "58-98"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/QueryDetailQueue.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/QueryDetail.java",
+    "sha": "3c5f550f101cea29628bef8e576c435c07c67bba",
+    "lines": [
+      "42-93"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/QueryDetail.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/StmtExecutor.java",
+    "sha": "8ce2b570ce2018081b70a3acd26100e66fdcb603",
+    "lines": [
+      "319",
+      "1186-1230",
+      "1475-1491",
+      "2841-2870"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/StmtExecutor.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/ConnectProcessor.java",
+    "sha": "484a304aa6b72d9c9f2e7e6ecbe1b245f10dd914",
+    "lines": [
+      "217-252",
+      "323-324",
+      "208"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/ConnectProcessor.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/SessionVariable.java",
+    "sha": "1d89e54e8edc8d6b67c83a96eac789b46d11ddda",
+    "lines": [
+      "955",
+      "1149"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/SessionVariable.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/sql/parser/StarRocks.g4",
+    "sha": "793780c5c10763615d32e5fc66ab485ded9f6703",
+    "lines": [
+      "698-699",
+      "1236-1238",
+      "1462"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/sql/parser/StarRocks.g4"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/sql/ast/ShowProfilelistStmt.java",
+    "sha": "323a03c1a32fedc25ff22a326cbbf63883c0f33d",
+    "lines": [
+      "24-28"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/sql/ast/ShowProfilelistStmt.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/ShowExecutor.java",
+    "sha": "2dce9f14061ac01f06684ac6a1905943384fae4a",
+    "lines": [
+      "819-836"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/ShowExecutor.java"
+  },
+  {
+    "path": "gensrc/script/functions.py",
+    "sha": "72f2783564cab2ec39d56a830285d812a4922587",
+    "lines": [
+      "725"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/gensrc/script/functions.py"
+  },
+  {
+    "path": "be/src/exprs/utility_functions.cpp",
+    "sha": "b6ffe5df6ae397f7e535f7ea9df1c89dc1e2c886",
+    "lines": [
+      "277-304"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/exprs/utility_functions.cpp"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/service/FrontendServiceImpl.java",
+    "sha": "333913ca9ea9f7d5b225617f98d8d2fba75b3390",
+    "lines": [
+      "848-862"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/service/FrontendServiceImpl.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/common/util/ProfileManager.java",
+    "sha": "e5617cef1ec81480a259e0ff991f5bdc8ddab742",
+    "lines": [
+      "84-85",
+      "187-192"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/common/util/ProfileManager.java"
+  },
+  {
+    "path": "bin/stop_fe.sh",
+    "sha": "f51bbe8f738b0cfc712facfd947b2d4acd5562f4",
+    "lines": [
+      "31-58"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/bin/stop_fe.sh"
+  },
+  {
+    "path": "bin/stop_be.sh",
+    "sha": "76cabf01b68bad7088ae12b8b66eb73b91980270",
+    "lines": [
+      "44-88"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/bin/stop_be.sh"
+  },
+  {
+    "path": "be/src/common/daemon.cpp",
+    "sha": "7d63501a7c90c9592f85410beb621f82b1414319",
+    "lines": [
+      "283-310"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/common/daemon.cpp"
+  },
+  {
+    "path": "be/src/common/config.h",
+    "sha": "c9f4b469a0adec911c6057a225ff9764fbbcae59",
+    "lines": [
+      "1107-1108"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/common/config.h"
+  },
+  {
+    "path": "bin/start_fe.sh",
+    "sha": "7e1f33ab7f95bec072c168c0bfd4f5b98a1db836",
+    "lines": [
+      "43-45",
+      "179-180"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/bin/start_fe.sh"
+  },
+  {
+    "path": "bin/start_be.sh",
+    "sha": "048abc8b63906d93999ada1639c23e055dd06ce9",
+    "lines": [
+      "24"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/bin/start_be.sh"
+  },
+  {
+    "path": "bin/start_backend.sh",
+    "sha": "3a781b36c859e7554f3ca4707cffcd22755c49f8",
+    "lines": [
+      "52-54",
+      "185"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/bin/start_backend.sh"
+  },
+  {
+    "path": "be/src/http/action/metrics_action.cpp",
+    "sha": "7a00a3d6eabd44f35da2403cc64b0a09883dbcb6",
+    "lines": [
+      "120-160"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/http/action/metrics_action.cpp"
+  },
+  {
+    "path": "be/src/util/metrics.cpp",
+    "sha": "14c66875df8eec450a61338abe94e7bc69f26c49",
+    "lines": [
+      "46"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/util/metrics.cpp"
+  },
+  {
+    "path": "be/src/service/service_be/starrocks_be.cpp",
+    "sha": "a0f4ac53280d1cc75cfbdd0dce94372e4f076c1c",
+    "lines": [
+      "300-317"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/service/service_be/starrocks_be.cpp"
+  },
+  {
+    "path": "be/src/runtime/exec_env.cpp",
+    "sha": "94f4bb511f43dc32a97dd1df7dd1e665d3022ce0",
+    "lines": [
+      "735-765"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/runtime/exec_env.cpp"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/http/HttpServer.java",
+    "sha": "024c13d9c84fff5d3251b6c0f771938fa1596a9a",
+    "lines": [
+      "176",
+      "193"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/http/HttpServer.java"
+  },
+  {
+    "path": "be/src/service/service_be/http_service.cpp",
+    "sha": "34ff80fb02b7d942bffb2112c4f4021cecb917f9",
+    "lines": [
+      "188-191"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/be/src/service/service_be/http_service.cpp"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/plugin/AuditEvent.java",
+    "sha": "48b2e6caf652dd06265556fe20dd4fcf7ac30f62",
+    "lines": [
+      "73-123"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/plugin/AuditEvent.java"
+  },
+  {
+    "path": "fe/fe-core/src/main/java/com/starrocks/qe/AuditLogBuilder.java",
+    "sha": "1b5d49fabfc579b072d53a19bc8239f93701a9ed",
+    "lines": [
+      "102-135",
+      "160-171"
+    ],
+    "url": "https://github.com/StarRocks/starrocks/blob/3.3.22/fe/fe-core/src/main/java/com/starrocks/qe/AuditLogBuilder.java"
+  }
+]

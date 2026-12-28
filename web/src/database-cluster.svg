@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 370" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="glass">
+      <stop stop-color="#81afff"/><stop offset=".19" stop-color="#e9faff"/>
+      <stop offset=".63" stop-color="#a2caff"/><stop offset="1" stop-color="#709bfa"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#b3ddff"/>
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#538ff3" stop-opacity=".6"/><stop offset="1" stop-color="#89baff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="base">
+      <ellipse rx="139" ry="68" cy="15" fill="url(#shade)"/>
+      <path d="M-120 0 0-60 120 0 0 60Z" stroke="#88adf0"/>
+      <path d="M-104 0 0-51 104 0V10L0 62-104 10Z" fill="url(#glass)" stroke="#a2cfff"/>
+      <path d="M-104 0 0-52 104 0 0 52Z" fill="url(#ice)" stroke="white" stroke-width="2.5"/>
+      <path d="M-86 0 0-43 86 0 0 43Z" stroke="white" stroke-width="2"/>
+    </g>
+    <g id="disk" stroke="#f9feff" stroke-width="2">
+      <path d="M-67 0h134V31a67 23 0 0 1-134 0Z" fill="url(#glass)"/>
+      <ellipse rx="67" ry="23" fill="url(#ice)"/>
+      <path d="M-58 25q9 7 27 10" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="44" cy="27" r="2" fill="white"/>
+      <circle cx="53" cy="23" r="2" fill="white"/>
+    </g>
+    <g id="rack">
+      <path d="M-53 0 0-26 53 0V18L0 45-53 18Z" fill="url(#glass)" stroke="#fff"/>
+      <path d="M-53 0 0-26 53 0 0 26Z" fill="url(#ice)" stroke="#fff" stroke-width="2"/>
+      <path d="M-44 13-18 26M19 26l5-2.5m6-3 5-2.5m6-3 3-1.5" stroke="white" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <g id="pin" stroke="#7da9f9" fill="#fff"><circle r="6"/><circle r="2" fill="#7da9f9"/></g>
+  </defs>
+  <g stroke="#8cb1fd" stroke-width="2">
+    <path d="M100 239 258 160 424 243 266 322Z" stroke="white" stroke-width="6"/>
+    <path d="M100 239 258 160 424 243 266 322Z"/>
+    <path stroke-dasharray="4 6" d="M28 203 100 239 33 272M103 82 258 160 452 63M424 243 500 205M266 322V354M300 305 458 226"/>
+  </g>
+  <use href="#pin" x="266" y="322"/><use href="#pin" x="374" y="102"/>
+  <use href="#pin" x="153" y="107"/><use href="#pin" x="190" y="284"/>
+  <g transform="translate(258 160)">
+    <use href="#base"/>
+    <use href="#disk" y="-38"/><use href="#disk" y="-76"/><use href="#disk" y="-114"/>
+    <ellipse cy="-114" rx="53" ry="16" stroke="white" stroke-width="2"/>
+  </g>
+  <g transform="translate(100 239) scale(.74)">
+    <use href="#base"/><use href="#rack" y="-25"/><use href="#rack" y="-56"/><use href="#rack" y="-87"/>
+    <path d="M-22-87 0-98 22-87 0-76Z" fill="white"/>
+  </g>
+  <g transform="translate(424 243) scale(.68)">
+    <use href="#base"/><use href="#disk" y="-38"/><use href="#disk" y="-76"/>
+  </g>
+</svg>

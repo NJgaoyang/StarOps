@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="166" viewBox="0 0 220 166" fill="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="plate"><stop stop-color="#779aff"/><stop offset=".45" stop-color="#3b65f9"/><stop offset=".53" stop-color="#233479"/><stop offset="1" stop-color="#2f65ff"/></linearGradient>
+ <linearGradient id="lid" x1="0" x2="1" y1="0" y2=".8"><stop stop-color="#c3f5ff"/><stop offset=".55" stop-color="#889eff"/><stop offset="1" stop-color="#4a76fa"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#6ae0ff" stop-opacity=".87"/><stop offset="1" stop-color="#5d97ff" stop-opacity="0"/></radialGradient>
+ <pattern id="mesh" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M0 0L60 30M0 30L60 0" stroke="#87afff" stroke-opacity=".26" stroke-width=".6"/></pattern>
+ <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".27" stop-color="#fff"/></linearGradient>
+ <mask id="mask"><rect width="240" height="200" fill="url(#fade)"/></mask>
+ <g id="stack"><ellipse rx="60" ry="29" cy="42" fill="url(#glow)"/><path d="M-44 30L0 8 44 30 0 53Z" fill="#557ffc" stroke="#9dcaff" stroke-width="1.3"/>
+ <g transform="translate(0,18)">
+ <path d="M-37 0L0 18 37 0V12L0 31-37 12Z" fill="url(#plate)" stroke="#658aff" stroke-width=".8"/>
+ <path d="M0 18L37 0V12L0 31Z" fill="#1c358f" opacity=".76"/>
+ <path d="M-37 0L0 -18 37 0 0 18Z" fill="url(#lid)" stroke="#a2e1ff" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M-31 8L-14 16M11 19l5 -2.5m4-2 5-2.5m4-2 3-1.5" stroke="#67deff" stroke-width="2.4" stroke-linecap="round"/></g><g transform="translate(0,0)">
+ <path d="M-37 0L0 18 37 0V12L0 31-37 12Z" fill="url(#plate)" stroke="#658aff" stroke-width=".8"/>
+ <path d="M0 18L37 0V12L0 31Z" fill="#1c358f" opacity=".76"/>
+ <path d="M-37 0L0 -18 37 0 0 18Z" fill="url(#lid)" stroke="#a2e1ff" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M-31 8L-14 16M11 19l5 -2.5m4-2 5-2.5m4-2 3-1.5" stroke="#7afbff" stroke-width="2.4" stroke-linecap="round"/></g><g transform="translate(0,-18)">
+ <path d="M-37 0L0 18 37 0V12L0 31-37 12Z" fill="url(#plate)" stroke="#658aff" stroke-width=".8"/>
+ <path d="M0 18L37 0V12L0 31Z" fill="#1c358f" opacity=".76"/>
+ <path d="M-37 0L0 -18 37 0 0 18Z" fill="url(#lid)" stroke="#a2e1ff" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M-31 8L-14 16M11 19l5 -2.5m4-2 5-2.5m4-2 3-1.5" stroke="#d3fcff" stroke-width="2.4" stroke-linecap="round"/></g>
+ <path d="M-22 -18L0-29 22-18 0-7Z" fill="#77a7ff" stroke="#cffbff"/><path d="M-12 -18L0-24 12-18 0-12Z" fill="#ccf4ff"/></g>
+ </defs>
+ <g mask="url(#mask)"><path d="M0 77L135 1H240V177H0Z" fill="url(#mesh)"/>
+ <ellipse cx="119" cy="88" rx="106" ry="82" fill="url(#glow)" opacity=".57"/>
+ <path d="M0 106L71 71 154 113 222 79M51 158L185 91 224 111M46 59L177 124 225 100M143 73L217 36" stroke="#84caff" stroke-width="1.4" opacity=".9"/>
+ <path d="M21 103L102 144 209 91" stroke="#8beaff"/>
+ <g fill="#d2fbff"><circle cx="183" cy="53" r="2.2"/><circle cx="34" cy="89" r="2.2"/><circle cx="68" cy="126" r="2"/><circle cx="109" cy="141" r="2"/><circle cx="209" cy="86" r="1.6"/></g></g>
+ <use href="#stack" transform="translate(116,57) scale(1.09)"/>
+ <use href="#stack" transform="translate(64,96) scale(.73)"/>
+ <use href="#stack" transform="translate(158,104) scale(.85)"/>
+ <path d="M64 109L64 118 110 141 158 117V124" stroke="#8fecff" stroke-width="1.2"/>
+ <path d="M116 28V6M64 72V37M158 76V51" stroke="#a2ddff" stroke-dasharray="3 3" opacity=".8"/>
+ </svg>

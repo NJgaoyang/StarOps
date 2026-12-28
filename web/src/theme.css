@@ -1,0 +1,155 @@
+/* 工作区采用 DataForge V4.3 的语义色、尺寸和光效。 */
+:root {
+  color-scheme: light;
+  --surface: #fff;
+  --bg: #f5f6f8;
+  --container: #f0f2f6;
+  --ink: #1d1d1f;
+  --secondary: #454853;
+  --muted: #566376;
+  --blue: #0066dc;
+  --on-selected: #0058bd;
+  --selected: #e6f1ff;
+  --primary-soft: #eaf3ff;
+  --hover: #e8eef6;
+  --line: #e3e6ec;
+  --outline: #cbd0da;
+  --subtle-outline: #d6dce6;
+  --success: #087a50;
+  --success-bg: #e7f8f0;
+  --error: #c12f3d;
+  --error-bg: #fff0f2;
+  --warning: #904b00;
+  --warning-bg: #fff3e3;
+  --edge: inset 0 1px 1px #fff, inset 0 -1px 1px #54739c18, 0 0 0 1px #314e7512;
+  --shadow: var(--edge), 0 10px 28px -16px #1d335637;
+  --floating: var(--edge), 0 16px 48px #162e5626;
+  --scrim: rgb(15 23 42 / 30%);
+  --glass:
+    linear-gradient(155deg, #ffffffee, #ffffffbc 48%, #e8f3ffd9), #ffffff9c;
+  --blur: saturate(160%) blur(22px);
+  --action: linear-gradient(#2086ff, #066bee 55%, #065edb);
+  --rim:
+    inset 0 1px 2px #ffffffa6, inset 0 -2px 3px #003ba559, 0 2px 5px #005bc333;
+  --pill: 100px;
+  --field-radius: 10px;
+  --card-radius: 18px;
+  --dialog-radius: 18px;
+  --control: 32px;
+  --field: 36px;
+  --nav: 196px;
+  --topbar: 60px;
+  --gutter: 16px;
+  --space: 8px;
+  --el-color-primary: var(--blue);
+  --el-color-primary-light-9: var(--primary-soft);
+  --el-color-success: var(--success);
+  --el-color-danger: var(--error);
+  --el-color-error: var(--error);
+  --el-color-warning: var(--warning);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--secondary);
+  --el-text-color-secondary: var(--muted);
+  --el-text-color-placeholder: var(--muted);
+  --el-border-color: var(--subtle-outline);
+  --el-border-radius-base: var(--field-radius);
+  --el-overlay-color-lighter: var(--scrim);
+}
+@media (pointer: coarse) {
+  :root {
+    --field: 48px;
+    --control: 48px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce),
+  (prefers-contrast: more),
+  (forced-colors: active) {
+  :root {
+    --glass: #fff;
+    --blur: none;
+    --edge: 0 0 0 1px #9faec0;
+  }
+}
+
+/* StarOps 工作区。登录视图单独定义配色，挂在 body 下的浮层继承工作区变量。 */
+:root:has(.shell) {
+  --bg: #f4f6f8;
+  --surface: #fff;
+  --ink: #202a38;
+  --secondary: #3e4d60;
+  --muted: #637185;
+  --blue: #1963bf;
+  --on-selected: #1257aa;
+  --selected: #e5effd;
+  --primary-soft: #edf4fd;
+  --hover: #f5f8fc;
+  --container: #f1f4f7;
+  --outline: #d4dce6;
+  --subtle-outline: var(--outline);
+  --line: #e0e6ed;
+  --success: #06795c;
+  --success-bg: #e3f8ef;
+  --error: #bf3040;
+  --error-bg: #ffebee;
+  --warning: #904b00;
+  --warning-bg: #fff3e3;
+  --action: var(--blue);
+  --rim: none;
+  --edge: 0 1px 3px #17213712;
+  --shadow: none;
+  --floating: 0 6px 22px #1b34551f;
+  --glass: var(--surface);
+  --blur: none;
+  --scrim: rgb(17 28 57 / 38%);
+  --nav: 216px;
+  --topbar: 60px;
+  --gutter: 16px;
+  --card-pad: 20px;
+  --inset-page: 22px;
+  --card-radius: 7px;
+  --dialog-radius: 9px;
+  --pill: 5px;
+  --field-radius: 5px;
+  --control: 36px;
+  --el-color-primary: var(--blue);
+  --el-border-radius-base: var(--field-radius);
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    "PingFang SC",
+    "Microsoft YaHei",
+    "Noto Sans SC",
+    sans-serif;
+}
+@media (max-width: 1350px) {
+  :root:has(.shell) {
+    --nav: 196px;
+    --gutter: 15px;
+    --inset-page: 20px;
+    --card-pad: 16px;
+  }
+}
+@media (max-width: 1100px) {
+  :root:has(.shell) {
+    --nav: 178px;
+    --gutter: 14px;
+    --inset-page: 16px;
+    --card-pad: 14px;
+  }
+}
+@media (max-width: 900px) {
+  :root:has(.shell) {
+    --topbar: 58px;
+    --inset-page: 14px;
+    --gutter: 12px;
+  }
+}
+@media (pointer: coarse) {
+  :root:has(.shell) {
+    --control: 48px;
+  }
+}

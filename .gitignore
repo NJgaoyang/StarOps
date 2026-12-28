@@ -1,0 +1,21 @@
+build/
+target/
+web/node_modules/
+web/dist/
+*.tar.gz
+*.env
+secrets/
+*.log
+local/
+!docs/evidence/*.log
+
+# 本机安装环境、代理配置及验收资料
+/*.tar.gz.sha256
+/*.zip
+/deploy/nginx/dataforge.conf
+/prototypes/
+/docs/evidence/
+.env.*
+*.pem
+*.p12
+*.jks

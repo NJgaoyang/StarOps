@@ -1,0 +1,184 @@
+[
+  {
+    "model": "Preflight",
+    "value": {
+      "scope": "BE",
+      "action": "ROLLING_RESTART",
+      "reason": "演练",
+      "graceful": true,
+      "drainTimeoutSec": 60
+    },
+    "expected": true
+  },
+  {
+    "model": "Preflight",
+    "value": {
+      "scope": "CLUSTER",
+      "action": "STOP",
+      "reason": "演练",
+      "command": "fake"
+    },
+    "expected": false
+  },
+  {
+    "model": "Preflight",
+    "value": {
+      "scope": "SINGLE",
+      "action": "STOP",
+      "reason": "演练",
+      "nodeIds": [
+        "1",
+        "1"
+      ]
+    },
+    "expected": false
+  },
+  {
+    "model": "Grant",
+    "value": {
+      "version": 1,
+      "actions": [
+        "node.view",
+        "node.logs"
+      ],
+      "scopeMode": "NONE",
+      "values": []
+    },
+    "expected": true
+  },
+  {
+    "model": "Grant",
+    "value": {
+      "version": 1,
+      "actions": [
+        "*"
+      ],
+      "scopeMode": "ALL",
+      "values": []
+    },
+    "expected": false
+  },
+  {
+    "model": "ThresholdSet",
+    "value": {
+      "cpuPct": 80,
+      "memPct": 85,
+      "diskPct": 90,
+      "latencyP95Ms": 60000,
+      "expectedVersion": 1
+    },
+    "expected": true
+  },
+  {
+    "model": "ThresholdSet",
+    "value": {
+      "cpuPct": 101,
+      "memPct": 85,
+      "diskPct": 90,
+      "latencyP95Ms": 60001,
+      "expectedVersion": 1
+    },
+    "expected": false
+  },
+  {
+    "model": "Transition",
+    "value": {
+      "action": "ACK",
+      "version": 1
+    },
+    "expected": true
+  },
+  {
+    "model": "SshBatch",
+    "value": {
+      "items": []
+    },
+    "expected": false
+  },
+  {
+    "model": "Query",
+    "value": {
+      "id": "16",
+      "state": "SUCCESS",
+      "stats": {},
+      "timeBasis": {
+        "source": "AUDIT",
+        "precision": "ms",
+        "estimatedStart": false,
+        "estimatedEnd": true
+      }
+    },
+    "expected": true
+  },
+  {
+    "model": "Query",
+    "value": {
+      "id": "16",
+      "state": "SUCCESS",
+      "rawSql": "x",
+      "stats": {},
+      "timeBasis": {
+        "source": "AUDIT",
+        "precision": "ms",
+        "estimatedStart": false,
+        "estimatedEnd": true
+      }
+    },
+    "expected": false
+  },
+  {
+    "model": "LogFilter",
+    "value": {
+      "source": "FE_LOG",
+      "snapshot": "s1",
+      "path": "arbitrary"
+    },
+    "expected": false
+  },
+  {
+    "model": "Preflight",
+    "value": {
+      "scope": "BE",
+      "action": "ROLLING_RESTART",
+      "reason": "演练",
+      "graceful": false,
+      "drainTimeoutSec": 60
+    },
+    "expected": false
+  },
+  {
+    "model": "Preflight",
+    "value": {
+      "scope": "BE",
+      "action": "ROLLING_RESTART",
+      "reason": "演练",
+      "graceful": true,
+      "drainTimeoutSec": 60,
+      "shell": "forbidden"
+    },
+    "expected": false
+  },
+  {
+    "model": "PlanStep",
+    "value": {
+      "seq": 1,
+      "action": "STOP",
+      "target": "BE",
+      "phase": "STOP",
+      "stopMechanism": "BE_TERM_AFTER_DRAIN",
+      "drainRequired": true
+    },
+    "expected": true
+  },
+  {
+    "model": "PlanStep",
+    "value": {
+      "seq": 1,
+      "action": "STOP",
+      "target": "FE",
+      "phase": "STOP",
+      "stopMechanism": "FORCE_KILL"
+    },
+    "expected": false
+  }
+]

@@ -1,0 +1,524 @@
+{
+  "metrics": {
+    "fe_p75_ms": {
+      "kind": "FE",
+      "title": "成功查询 P75",
+      "group": "查询延迟",
+      "source": "starrocks_fe_query_latency_ms",
+      "unit": "ms",
+      "mode": "quantile75",
+      "threshold": 0,
+      "limit": 60000
+    },
+    "fe_p50_ms": {
+      "kind": "FE",
+      "title": "成功查询 P50",
+      "group": "查询延迟",
+      "source": "starrocks_fe_query_latency_ms",
+      "unit": "ms",
+      "mode": "quantile50",
+      "threshold": 0,
+      "limit": 60000
+    },
+    "fe_p90_ms": {
+      "kind": "FE",
+      "title": "成功查询 P90",
+      "group": "查询延迟",
+      "source": "starrocks_fe_query_latency_ms",
+      "unit": "ms",
+      "mode": "quantile90",
+      "threshold": 0,
+      "limit": 60000
+    },
+    "fe_p95_ms": {
+      "kind": "FE",
+      "title": "成功查询 P95",
+      "group": "查询延迟",
+      "source": "starrocks_fe_query_latency_ms",
+      "unit": "ms",
+      "mode": "quantile95",
+      "threshold": 0,
+      "limit": 60000
+    },
+    "fe_p99_ms": {
+      "kind": "FE",
+      "title": "成功查询 P99",
+      "group": "查询延迟",
+      "source": "starrocks_fe_query_latency_ms",
+      "unit": "ms",
+      "mode": "quantile99",
+      "threshold": 5000,
+      "limit": 60000
+    },
+    "fe_group_p99_ms": {
+      "kind": "FE",
+      "title": "资源组 P99 最大值",
+      "group": "查询延迟",
+      "source": "starrocks_fe_query_resource_group_latency",
+      "unit": "ms",
+      "mode": "group",
+      "threshold": 0,
+      "limit": 0
+    },
+    "fe_queries": {
+      "kind": "FE",
+      "title": "业务 QPS",
+      "group": "查询延迟",
+      "source": "starrocks_fe_query_total",
+      "unit": "query/s",
+      "mode": "counter",
+      "threshold": 0,
+      "limit": 0
+    },
+    "fe_query_err_rate": {
+      "kind": "FE",
+      "title": "查询失败速率",
+      "group": "查询质量",
+      "source": "starrocks_fe_query_err",
+      "unit": "次/秒",
+      "mode": "counter",
+      "threshold": 1,
+      "limit": 1000000
+    },
+    "fe_query_timeout_rate": {
+      "kind": "FE",
+      "title": "查询超时速率",
+      "group": "查询质量",
+      "source": "starrocks_fe_query_timeout",
+      "unit": "次/秒",
+      "mode": "counter",
+      "threshold": 1,
+      "limit": 1000000
+    },
+    "fe_slow_query_rate": {
+      "kind": "FE",
+      "title": "慢查询速率",
+      "group": "查询质量",
+      "source": "starrocks_fe_slow_query",
+      "unit": "次/秒",
+      "mode": "counter",
+      "threshold": 0,
+      "limit": 1000000
+    },
+    "fe_query_queue_total_rate": {
+      "kind": "FE",
+      "title": "进入队列速率",
+      "group": "查询质量",
+      "source": "starrocks_fe_query_queue_total",
+      "unit": "次/秒",
+      "mode": "counter",
+      "threshold": 0,
+      "limit": 1000000
+    },
+    "fe_query_queue_timeout_rate": {
+      "kind": "FE",
+      "title": "排队超时速率",
+      "group": "查询质量",
+      "source": "starrocks_fe_query_queue_timeout",
+      "unit": "次/秒",
+      "mode": "counter",
+      "threshold": 1,
+      "limit": 1000000
+    },
+    "fe_pending": {
+      "kind": "FE",
+      "title": "等待中的查询",
+      "group": "查询质量",
+      "source": "starrocks_fe_query_queue_pending",
+      "unit": "count",
+      "mode": "gauge",
+      "threshold": 10,
+      "limit": 1000000
+    },
+    "fe_user_connections": {
+      "kind": "FE",
+      "title": "用户连接合计",
+      "group": "运行状态",
+      "source": "starrocks_fe_connection_total",
+      "unit": "count",
+      "mode": "users",
+      "threshold": 1000,
+      "limit": 1000000
+    },
+    "fe_heap_pct": {
+      "kind": "FE",
+      "title": "JVM 堆使用率",
+      "group": "运行状态",
+      "source": "jvm_heap_size_bytes",
+      "unit": "%",
+      "mode": "heap",
+      "threshold": 85,
+      "limit": 100
+    },
+    "fe_threads": {
+      "kind": "FE",
+      "title": "JVM 线程数",
+      "group": "运行状态",
+      "source": "jvm_thread",
+      "unit": "count",
+      "mode": "threads",
+      "threshold": 0,
+      "limit": 0
+    },
+    "fe_txns": {
+      "kind": "FE",
+      "title": "各库运行事务合计",
+      "group": "运行状态",
+      "source": "starrocks_fe_txn_running",
+      "unit": "count",
+      "mode": "db",
+      "threshold": 0,
+      "limit": 0
+    },
+    "fe_meta": {
+      "kind": "FE",
+      "title": "元数据日志计数",
+      "group": "运行状态",
+      "source": "starrocks_fe_meta_log_count",
+      "unit": "count",
+      "mode": "gauge",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_process_mem": {
+      "kind": "BE",
+      "title": "进程内存",
+      "group": "内存分布",
+      "source": "starrocks_be_process_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_query_mem": {
+      "kind": "BE",
+      "title": "查询内存",
+      "group": "内存分布",
+      "source": "starrocks_be_query_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_load_mem": {
+      "kind": "BE",
+      "title": "写入内存",
+      "group": "内存分布",
+      "source": "starrocks_be_load_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_compaction_mem": {
+      "kind": "BE",
+      "title": "数据合并内存",
+      "group": "内存分布",
+      "source": "starrocks_be_compaction_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_schema_change_mem": {
+      "kind": "BE",
+      "title": "表结构变更内存",
+      "group": "内存分布",
+      "source": "starrocks_be_schema_change_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_column_pool_mem": {
+      "kind": "BE",
+      "title": "列对象池内存",
+      "group": "缓存与内存池",
+      "source": "starrocks_be_column_pool_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_storage_page_cache_mem": {
+      "kind": "BE",
+      "title": "存储页缓存内存",
+      "group": "缓存与内存池",
+      "source": "starrocks_be_storage_page_cache_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_jit_cache_mem": {
+      "kind": "BE",
+      "title": "即时编译缓存内存",
+      "group": "缓存与内存池",
+      "source": "starrocks_be_jit_cache_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_chunk_allocator_mem": {
+      "kind": "BE",
+      "title": "块分配器内存",
+      "group": "缓存与内存池",
+      "source": "starrocks_be_chunk_allocator_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_consistency_mem": {
+      "kind": "BE",
+      "title": "一致性检查内存",
+      "group": "内存分布",
+      "source": "starrocks_be_consistency_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_datacache_mem": {
+      "kind": "BE",
+      "title": "数据缓存内存",
+      "group": "缓存与内存池",
+      "source": "starrocks_be_datacache_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_clone_mem": {
+      "kind": "BE",
+      "title": "副本克隆内存",
+      "group": "内存分布",
+      "source": "starrocks_be_clone_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_metadata_mem": {
+      "kind": "BE",
+      "title": "元数据内存",
+      "group": "内存分布",
+      "source": "starrocks_be_metadata_mem_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_allocated": {
+      "kind": "BE",
+      "title": "内存分配器已分配",
+      "group": "缓存与内存池",
+      "source": "starrocks_be_jemalloc_allocated_bytes",
+      "unit": "MiB",
+      "mode": "bytes",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_net_receive_Bps": {
+      "kind": "BE",
+      "title": "网络接收速率",
+      "group": "磁盘与网络",
+      "source": "starrocks_be_network_receive_bytes",
+      "unit": "B/s",
+      "mode": "network",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_net_send_Bps": {
+      "kind": "BE",
+      "title": "网络发送速率",
+      "group": "磁盘与网络",
+      "source": "starrocks_be_network_send_bytes",
+      "unit": "B/s",
+      "mode": "network",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_io_pct": {
+      "kind": "BE",
+      "title": "磁盘最高忙碌率",
+      "group": "磁盘与网络",
+      "source": "starrocks_be_max_disk_io_util_percent",
+      "unit": "%",
+      "mode": "gauge",
+      "threshold": 90,
+      "limit": 100
+    },
+    "be_path_pct": {
+      "kind": "BE",
+      "title": "单盘最高使用率",
+      "group": "磁盘与网络",
+      "source": "starrocks_be_disks_total_capacity",
+      "unit": "%",
+      "mode": "disk",
+      "threshold": 85,
+      "limit": 100
+    },
+    "be_max_versions": {
+      "kind": "BE",
+      "title": "分片最大版本数",
+      "group": "数据合并",
+      "source": "starrocks_be_max_tablet_rowset_num",
+      "unit": "count",
+      "mode": "gauge",
+      "threshold": 500,
+      "limit": 1000000
+    },
+    "compaction_score": {
+      "kind": "BE",
+      "title": "数据合并评分",
+      "group": "数据合并",
+      "source": "starrocks_fe_tablet_max_compaction_score",
+      "unit": "count",
+      "mode": "existing",
+      "threshold": 500,
+      "limit": 1000000
+    },
+    "be_base_score": {
+      "kind": "BE",
+      "title": "基础合并最高评分",
+      "group": "数据合并",
+      "source": "starrocks_be_tablet_base_max_compaction_score",
+      "unit": "count",
+      "mode": "gauge",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_cumulative_score": {
+      "kind": "BE",
+      "title": "累积合并最高评分",
+      "group": "数据合并",
+      "source": "starrocks_be_tablet_cumulative_max_compaction_score",
+      "unit": "count",
+      "mode": "gauge",
+      "threshold": 0,
+      "limit": 0
+    },
+    "be_update_score": {
+      "kind": "BE",
+      "title": "更新合并最高评分",
+      "group": "数据合并",
+      "source": "starrocks_be_tablet_update_max_compaction_score",
+      "unit": "count",
+      "mode": "gauge",
+      "threshold": 0,
+      "limit": 0
+    },
+    "cpu_pct": {
+      "kind": "BE",
+      "title": "CPU使用率",
+      "group": "运行状态",
+      "source": "SHOW BACKENDS",
+      "unit": "%",
+      "mode": "existing",
+      "threshold": 0,
+      "limit": 0
+    },
+    "mem_pct": {
+      "kind": "BE",
+      "title": "内存使用率",
+      "group": "运行状态",
+      "source": "SHOW BACKENDS",
+      "unit": "%",
+      "mode": "existing",
+      "threshold": 0,
+      "limit": 0
+    },
+    "disk_pct": {
+      "kind": "BE",
+      "title": "磁盘使用率",
+      "group": "运行状态",
+      "source": "SHOW BACKENDS",
+      "unit": "%",
+      "mode": "existing",
+      "threshold": 0,
+      "limit": 0
+    },
+    "fe_down": {
+      "kind": "FE",
+      "title": "指标端点不可用",
+      "group": "运行状态",
+      "source": "/metrics",
+      "unit": "count",
+      "mode": "down",
+      "threshold": 1,
+      "limit": 1
+    },
+    "be_down": {
+      "kind": "BE",
+      "title": "指标端点不可用",
+      "group": "运行状态",
+      "source": "/metrics",
+      "unit": "count",
+      "mode": "down",
+      "threshold": 1,
+      "limit": 1
+    },
+    "fe_host_cpu_pct": {
+      "kind": "FE",
+      "title": "所在主机CPU使用率",
+      "group": "主机与作业",
+      "source": "Linux 主机采样",
+      "unit": "%",
+      "mode": "existing",
+      "threshold": 0,
+      "limit": 100
+    },
+    "fe_host_mem_pct": {
+      "kind": "FE",
+      "title": "所在主机内存使用率",
+      "group": "主机与作业",
+      "source": "Linux 主机采样",
+      "unit": "%",
+      "mode": "existing",
+      "threshold": 0,
+      "limit": 100
+    },
+    "fe_running_rollup": {
+      "kind": "FE",
+      "title": "运行中的汇总索引作业",
+      "group": "主机与作业",
+      "source": "starrocks_fe_job",
+      "unit": "count",
+      "mode": "ROLLUP",
+      "threshold": 0,
+      "limit": 0
+    },
+    "fe_running_schema_change": {
+      "kind": "FE",
+      "title": "运行中的表结构变更作业",
+      "group": "主机与作业",
+      "source": "starrocks_fe_job",
+      "unit": "count",
+      "mode": "SCHEMA_CHANGE",
+      "threshold": 0,
+      "limit": 0
+    },
+    "online_pct": {
+      "kind": "集群",
+      "title": "节点在线率",
+      "group": "可用性",
+      "source": "节点心跳",
+      "unit": "%",
+      "mode": "existing",
+      "threshold": 0,
+      "limit": 100
+    },
+    "topology_down": {
+      "kind": "集群",
+      "title": "拓扑采集失败",
+      "group": "可用性",
+      "source": "FE 连接及拓扑探测",
+      "unit": "count",
+      "mode": "down",
+      "threshold": 1,
+      "limit": 1
+    }
+  }
+}

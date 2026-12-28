@@ -1,0 +1,675 @@
+[
+  {
+    "group": "身份和首登",
+    "actions": [
+      "showpw",
+      "profile",
+      "changepw",
+      "changepwdone",
+      "logout"
+    ],
+    "controls": [
+      "loginform",
+      "uname",
+      "pwd",
+      "currpwd",
+      "nextpwd"
+    ],
+    "endpoints": [
+      "getAuthCsrf",
+      "postAuthLogin",
+      "getMe",
+      "postAuthPassword",
+      "postAuthLogout"
+    ],
+    "test": "T37",
+    "acceptance": "登录前取令牌，失败不泄漏账号存在性。首登受限，改密撤销旧会话，退出后后退不见缓存。"
+  },
+  {
+    "group": "仅演示入口",
+    "actions": [
+      "pick",
+      "switch",
+      "asuser",
+      "reset",
+      "doreset",
+      "op_speed"
+    ],
+    "controls": [
+      "opFail",
+      "opMode"
+    ],
+    "endpoints": [],
+    "test": "T38",
+    "acceptance": "生产产物不含模拟用户、体验账号、重置、强制失败或加速入口。Mock 切换身份后清空授权缓存。"
+  },
+  {
+    "group": "导航与集群切换",
+    "actions": [
+      "collapse",
+      "close",
+      "go",
+      "pending",
+      "refresh"
+    ],
+    "controls": [
+      "data-sel:cluster",
+      "data-sel:range",
+      "data-sel:auto"
+    ],
+    "endpoints": [
+      "getClusters",
+      "getClustersCidNav",
+      "getClustersCidCapabilities"
+    ],
+    "test": "T39",
+    "acceptance": "新集群徽标、待确认数和最后更新时间同源。点击铃铛只看待确认。切换清理旧请求，Esc 关闭弹框，窄屏能打开侧栏。"
+  },
+  {
+    "group": "总览卡与趋势联动",
+    "actions": [
+      "chart",
+      "metric"
+    ],
+    "controls": [
+      "data-plot"
+    ],
+    "endpoints": [
+      "getClustersCidOverview",
+      "getClustersCidOverviewMetric"
+    ],
+    "test": "T40",
+    "acceptance": "四张 KPI、三种趋势、Top 节点和告警卡正确联动，零基数显示不可比。仅总览权限不返回节点及告警明细。"
+  },
+  {
+    "group": "节点列表与详情",
+    "actions": [
+      "node",
+      "tab"
+    ],
+    "controls": [
+      "filter"
+    ],
+    "endpoints": [
+      "getClustersCidNodes",
+      "getClustersCidNodesSummary",
+      "getClustersCidNodesNid",
+      "getClustersCidNodesNidConfig",
+      "getClustersCidNodesNidQueries"
+    ],
+    "test": "T41",
+    "acceptance": "按 FE、BE、资源预警筛选，搜索 IP。详情显示存活时长、CPU 趋势，BE 查询仅来自已核实参与关系。"
+  },
+  {
+    "group": "性能监控双层全屏",
+    "actions": [
+      "magnify",
+      "bigall",
+      "leavebig",
+      "bigrefresh"
+    ],
+    "controls": [
+      "chartMetric",
+      "chartRange"
+    ],
+    "endpoints": [
+      "getClustersCidMetrics"
+    ],
+    "test": "T42",
+    "acceptance": "全部全屏进入单图再返回全部，保留时间和指标。当前、平均、最大、最小和四项累计与同一窗口数据一致。"
+  },
+  {
+    "group": "存储分布与分区",
+    "actions": [],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidStorageSummary",
+      "getClustersCidStorage",
+      "getClustersCidStorageOidPartitions"
+    ],
+    "test": "T43",
+    "acceptance": "总量、已用、日增量、BE 分布、Top 5、Tablet 和副本可追溯。无分类来源显示未拆分，磁盘拓扑变化不报虚假增长。"
+  },
+  {
+    "group": "时间选择器",
+    "actions": [
+      "cal",
+      "month",
+      "daypick",
+      "daypreset",
+      "applydates"
+    ],
+    "controls": [
+      "qwindow",
+      "data-clock"
+    ],
+    "endpoints": [
+      "getClustersCidQueries"
+    ],
+    "test": "T44",
+    "acceptance": "周一开头双日历，今天、昨天和自定义跨月可用。开始等于结束时包含整秒，下一秒排除。反向区间不能应用。"
+  },
+  {
+    "group": "SQL 页签与多条件筛选",
+    "actions": [
+      "sqltab",
+      "qreset",
+      "qsort",
+      "sqlhome"
+    ],
+    "controls": [
+      "qterm",
+      "qaccount",
+      "qdatabase",
+      "qduration",
+      "data-live"
+    ],
+    "endpoints": [
+      "getClustersCidQueries",
+      "getClustersCidQueriesLive",
+      "getClustersCidQueriesOptions",
+      "getClustersCidQueriesSummary"
+    ],
+    "test": "T45",
+    "acceptance": "五个页签、账号、库、来源、Query ID、模板和耗时组合生效。按时间或耗时稳定翻页，运行中无开始时间限制，返回保留条件。"
+  },
+  {
+    "group": "慢 SQL 独立入口",
+    "actions": [
+      "slow",
+      "slowsearch"
+    ],
+    "controls": [
+      "qslow",
+      "qoutcome"
+    ],
+    "endpoints": [
+      "getClustersCidQueriesSummary",
+      "getClustersCidQueries"
+    ],
+    "test": "T46",
+    "acceptance": "输入 5.000 秒，成功记录 5000、7000 ms 及失败 9000 ms。默认统计为 2、6000、7000、12000，选全部后为 3、7000、9000、21000。"
+  },
+  {
+    "group": "SQL 模板下钻",
+    "actions": [
+      "tmpl",
+      "unfilter"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidTemplates",
+      "getClustersCidQueries"
+    ],
+    "test": "T47",
+    "acceptance": "按摘要聚合的执行次数、平均、P95、最慢、累计及计划样本按可见范围计算。下钻和返回保留窗口与页码。"
+  },
+  {
+    "group": "单次详情与复制",
+    "actions": [
+      "sql",
+      "reveal",
+      "copyq",
+      "copyid"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidQueriesQid",
+      "postClustersCidQueriesQidReveal"
+    ],
+    "test": "T48",
+    "acceptance": "列表显示年月日时分秒，详情加毫秒。仅复制当前可见文本，隐藏原文立即清除，复制 ID 单独处理。无权用户响应无原文。"
+  },
+  {
+    "group": "分析结论定位",
+    "actions": [
+      "runanalysis",
+      "locate"
+    ],
+    "controls": [],
+    "endpoints": [
+      "postClustersCidQueriesQidAnalysis",
+      "getClustersCidAnalysisAid"
+    ],
+    "test": "T49",
+    "acceptance": "相同证据去重，结论能定位算子并展开祖先。只有分析权时不下发计划和算子标识。"
+  },
+  {
+    "group": "计划浏览",
+    "actions": [
+      "seeplan",
+      "sample",
+      "op",
+      "planview",
+      "fold",
+      "unfold",
+      "zoom",
+      "fit",
+      "fullscreen"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidQueriesQidPlan"
+    ],
+    "test": "T50",
+    "acceptance": "图形、表格、文本同步选中，折叠、全部展开、适配、全屏和定位均可用。无 Profile 不重跑，分区、内存等缺项不补零。"
+  },
+  {
+    "group": "历史对比",
+    "actions": [
+      "compare",
+      "swapcompare",
+      "backdetail"
+    ],
+    "controls": [
+      "data-comp"
+    ],
+    "endpoints": [
+      "getClustersCidTemplatesTidSamples",
+      "getClustersCidCompare"
+    ],
+    "test": "T51",
+    "acceptance": "只列同模板可见成功样本，禁止同一执行选两次。交换 A/B、查看计划树和返回后保留选择，分母 0 不显示倍数。"
+  },
+  {
+    "group": "导入与异步物化视图",
+    "actions": [
+      "job",
+      "mv",
+      "retry",
+      "doretry"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidLoads",
+      "getClustersCidLoadsWid",
+      "getClustersCidMvs",
+      "getClustersCidMvsWid",
+      "postClustersCidPreflights",
+      "postClustersCidTasks"
+    ],
+    "test": "T52",
+    "acceptance": "统计卡、过滤、基表、进度、错误建议和定义受字段授权。失败重试只有在来源允许时出现，返回实际刷新状态。"
+  },
+  {
+    "group": "告警流转",
+    "actions": [
+      "alert",
+      "ack",
+      "reopen"
+    ],
+    "controls": [
+      "reason"
+    ],
+    "endpoints": [
+      "getClustersCidAlerts",
+      "getClustersCidAlertsIid",
+      "postClustersCidAlertsIidTransition"
+    ],
+    "test": "T53",
+    "acceptance": "待确认转处理中无需关闭说明，处理中关闭必须填写 1–240 字，已关闭可重开。并发旧版本拒绝，历史保留原规则。"
+  },
+  {
+    "group": "告警阈值与资源预警",
+    "actions": [
+      "rules",
+      "save"
+    ],
+    "controls": [
+      "limit"
+    ],
+    "endpoints": [
+      "getClustersCidRulesThresholds",
+      "putClustersCidRulesThresholds",
+      "getClustersCidRules",
+      "postClustersCidRules",
+      "putClustersCidRulesRid",
+      "deleteClustersCidRulesRid"
+    ],
+    "test": "T54",
+    "acceptance": "CPU、磁盘、内存限 1–100，P95 限 1–60000 ms，四项原子更新。一个非法值全部不写，巡检和列表在下一次刷新同步。"
+  },
+  {
+    "group": "钉钉配置与测试",
+    "actions": [
+      "ding",
+      "dingtest",
+      "dingsave"
+    ],
+    "controls": [
+      "ddName",
+      "ddEnabled",
+      "ddMode",
+      "ddHook",
+      "ddSecret",
+      "ddKey",
+      "ddDelay",
+      "ddAt",
+      "ddSample",
+      "ddSlow",
+      "data-ding"
+    ],
+    "endpoints": [
+      "getClustersCidDingtalk",
+      "putClustersCidDingtalk",
+      "postClustersCidDingtalkTest",
+      "getClustersCidDeliveries"
+    ],
+    "test": "T55",
+    "acceptance": "六类主题、三级别、五种合并周期、三种提醒和群名可保存。草稿预览不外发，真实测试只引用已保存版本，历史可查。"
+  },
+  {
+    "group": "巡检执行及下钻",
+    "actions": [
+      "scan"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidInspections",
+      "postClustersCidInspections",
+      "getClustersCidInspectionsIid"
+    ],
+    "test": "T56",
+    "acceptance": "重复触发不并发，完成后显示总数、通过、需关注、未知和上次人工时间。跳转按目标权限，报告锁定本次结果。"
+  },
+  {
+    "group": "操作审计与导出",
+    "actions": [
+      "export",
+      "savecsv",
+      "exportq"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidAudit",
+      "postClustersCidExports"
+    ],
+    "test": "T57",
+    "acceptance": "账号和动作搜索生效。总览、节点、性能、存储、SQL、巡检、审计七种导出沿用筛选、排序和授权，导出不是当前页截图。"
+  },
+  {
+    "group": "用户生命周期",
+    "actions": [
+      "personedit",
+      "saveperson",
+      "disable",
+      "deleteuser",
+      "confirmdelete"
+    ],
+    "controls": [
+      "uid",
+      "realname",
+      "urole",
+      "newpw"
+    ],
+    "endpoints": [
+      "getUsers",
+      "postUsers",
+      "putUsersUid",
+      "deleteUsersUid",
+      "postUsersUidReset"
+    ],
+    "test": "T58",
+    "acceptance": "新增、编辑、停用、启用、改密与软删除闭环，最后管理员受保护，不把密码写入日志。普通用户不能调用管理接口。"
+  },
+  {
+    "group": "授权矩阵",
+    "actions": [
+      "grantuser",
+      "grantcluster",
+      "revert",
+      "template",
+      "grantcopy",
+      "savegrant",
+      "applygrant"
+    ],
+    "controls": [
+      "scope",
+      "data-perm"
+    ],
+    "endpoints": [
+      "getClustersCidUsersUidGrant",
+      "postClustersCidUsersUidGrantPreview",
+      "putClustersCidUsersUidGrant"
+    ],
+    "test": "T59",
+    "acceptance": "只读、SQL 排障、清空和跨集群复制只改草稿；越权范围被剔除并提示。未保存离开拦截，差异确认后按版本写入并撤销旧会话。"
+  },
+  {
+    "group": "平台设置与接入",
+    "actions": [
+      "config",
+      "setconfig"
+    ],
+    "controls": [
+      "interval"
+    ],
+    "endpoints": [
+      "postClusters",
+      "putClustersCid",
+      "deleteClustersCid",
+      "getClustersCidSources",
+      "putClustersCidSources",
+      "postClustersCidSourcesCheck",
+      "postClustersCidSourcesFingerprint",
+      "getClustersCidSettings",
+      "getClustersCidMetadata",
+      "putClustersCidMetadata",
+      "getClustersCidMetadataPreview",
+      "postClustersCidMetadataCleanup",
+      "putClustersCidSettings",
+      "getClustersCidBindings",
+      "postClustersCidBindings",
+      "postClustersCidProbe",
+      "getClustersCidCollectors",
+      "postClustersCidNodesNidApprove"
+    ],
+    "test": "T60",
+    "acceptance": "连接测试与健康、采集周期及权限可见。未经批准的新节点不可运维，浏览器自动刷新不改变采集频率。"
+  },
+  {
+    "group": "集群启停确认",
+    "actions": [
+      "op_cluster",
+      "op_all",
+      "op_submit"
+    ],
+    "controls": [
+      "opConfirm",
+      "opNotify"
+    ],
+    "endpoints": [
+      "getClustersCidMaintenanceWindows",
+      "postClustersCidPreflights",
+      "postClustersCidTasks"
+    ],
+    "test": "T61",
+    "acceptance": "整群停止或重启必须命中有效窗口并核对集群名。已停止时平台仍可查看任务并启动。部分离线不得擅自拉起计划外节点。"
+  },
+  {
+    "group": "单节点操作",
+    "actions": [
+      "op_single"
+    ],
+    "controls": [],
+    "endpoints": [
+      "postClustersCidPreflights",
+      "postClustersCidTasks"
+    ],
+    "test": "T62",
+    "acceptance": "停止、启动、重启分别验证权限。确认期间目标启动代次变化或预检过期则拒绝，已达目标时给出 NOOP 证据。"
+  },
+  {
+    "group": "批量勾选",
+    "actions": [
+      "op_bulk",
+      "op_clear"
+    ],
+    "controls": [
+      "opSelectAll",
+      "data-npick"
+    ],
+    "endpoints": [
+      "getClustersCidNodes",
+      "postClustersCidPreflights"
+    ],
+    "test": "T63",
+    "acceptance": "全选仅作用于筛选后的当前页，显示明确清单，清空后按钮禁用，切换筛选清空。伪造全体节点的批量停止被拒绝。"
+  },
+  {
+    "group": "滚动、先排空再停止",
+    "actions": [
+      "op_roll"
+    ],
+    "controls": [
+      "opGrace",
+      "opWait",
+      "opGroup"
+    ],
+    "endpoints": [
+      "postClustersCidPreflights",
+      "postClustersCidTasks"
+    ],
+    "test": "T64",
+    "acceptance": "分别选择 FE、BE、全体，展示实际顺序。排空 30/60/120 秒计时独立于 SSH 观察超时，3.3.22 停止脚本不接收超时参数。节点未恢复不得进入下一台。"
+  },
+  {
+    "group": "任务中心与历史报告",
+    "actions": [
+      "op_focus",
+      "op_filter",
+      "op_report"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidTasks",
+      "getClustersCidTasksTid",
+      "getClustersCidTasksTidReport"
+    ],
+    "test": "T65",
+    "acceptance": "全部、未结束、失败、已结束筛选命中定义。详情含状态、尝试、步骤、时间、现有风险、通知及提交时报告。"
+  },
+  {
+    "group": "暂停、重试和取消",
+    "actions": [
+      "op_pause",
+      "op_resume",
+      "op_retry",
+      "op_cancel",
+      "op_abort"
+    ],
+    "controls": [],
+    "endpoints": [
+      "postClustersCidTasksTidControl",
+      "postClustersCidPreflights"
+    ],
+    "test": "T66",
+    "acceptance": "失败后先对账再重试，取消在下一安全边界生效。重试首次已停节点仅补启动，旧凭证不能用于其他任务。"
+  },
+  {
+    "group": "实时日志与导出",
+    "actions": [
+      "op_tasklog"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidTasksTidEvents",
+      "getClustersCidTasksTidHistory",
+      "getClustersCidTasksTidLogs"
+    ],
+    "test": "T67",
+    "acceptance": "网络恢复后分页补回序号，再接 SSE。过滤重复，历史过期提示缺口；切换集群或撤权立即停止，日志导出可追溯。"
+  },
+  {
+    "group": "SSH 单机与批量配置",
+    "actions": [
+      "op_hosts",
+      "op_ssh",
+      "op_test",
+      "op_save"
+    ],
+    "controls": [
+      "opMethod",
+      "opPort",
+      "opUser",
+      "opTimeout",
+      "opPath",
+      "opApply"
+    ],
+    "endpoints": [
+      "getClustersCidNodesNidSsh",
+      "postClustersCidNodesNidSshTest",
+      "putClustersCidNodesNidSsh",
+      "postClustersCidSshBatch"
+    ],
+    "test": "T68",
+    "acceptance": "主机列表和行内入口共用配置。逐台测试、绑定不同指纹，一个失败整批不保存，过期票据或不同凭据版本均拒绝。"
+  },
+  {
+    "group": "运行日志筛选下载",
+    "actions": [
+      "op_logs",
+      "op_refreshlog",
+      "op_download"
+    ],
+    "controls": [
+      "opFind",
+      "opLevel"
+    ],
+    "endpoints": [
+      "getClustersCidNodesNidLogs",
+      "postClustersCidNodesNidLogsExport"
+    ],
+    "test": "T69",
+    "acceptance": "级别、关键字、刷新和导出保持一致。轮转后旧预览不能误下载新文件，越界路径被拒绝。"
+  },
+  {
+    "group": "计数器断点和补采",
+    "actions": [],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidMetrics",
+      "getClustersCidCollectors"
+    ],
+    "test": "T70",
+    "acceptance": "15 秒采样跨 worker 重启恢复同代原值，连续间隔超限产生缺口。按桶重算两次结果不增，迟到数据刷新上层桶。"
+  },
+  {
+    "group": "窗口、互斥与应急取消",
+    "actions": [],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidMaintenanceWindows",
+      "postClustersCidPreflights",
+      "postClustersCidTasksTidControl"
+    ],
+    "test": "T71",
+    "acceptance": "窗口中途过期停止派发。运行中维护不允许另一个写任务插队。3.3.22 取消查询已禁用，其他受支持适配器显示维护冲突和独立处置提示，不隐式释放维护锁。"
+  },
+  {
+    "group": "升级与旧会话",
+    "actions": [],
+    "controls": [],
+    "endpoints": [
+      "getMe",
+      "getClustersCidCapabilities"
+    ],
+    "test": "T72",
+    "acceptance": "空库 V1→V2 和已有 V1 数据升级结果一致，旧预检和陈旧主机批准不继承，历史报告仍可读，二次启动无新迁移。"
+  },
+  {
+    "group": "取消在途查询",
+    "actions": [
+      "kill",
+      "dokill"
+    ],
+    "controls": [],
+    "endpoints": [
+      "getClustersCidQueriesLive",
+      "postClustersCidPreflights",
+      "postClustersCidTasks"
+    ],
+    "test": "T73",
+    "acceptance": "3.3.22 查询取消入口显示不支持，含管理员在内的直接预检均被拦截，不下发任何命令且留审计。"
+  }
+]

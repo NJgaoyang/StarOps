@@ -1,0 +1,175 @@
+#!/usr/bin/python3 -I
+"""Linux forced command. Site evidence must be supplied by an independent root-owned probe."""
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+STATE = Path('/var/lib/starops-guard')
+CONFIG = Path('/etc/starops/guard.json')
+PROBE = Path('/run/starops/evidence.json')
+FLAGS = {
+    'DRAIN': 'trafficBlocked drainConfirmed allSourcesCovered',
+    'STOP': 'stopped portsClosed pidVerified drainConfirmed noEscalation topologyPolicyPassed',
+    'START': 'started originalData pidVerified generationVerified',
+    'VERIFY': 'alive generationVerified businessProbe heartbeat replicas journal uniqueLeader',
+    'NOOP': 'alreadyAtTarget',
+}
+
+
+def now():
+    return int(time.time() * 1000)
+
+
+def require(test):
+    if not test:
+        raise ValueError('unverified')
+
+
+def trusted(path):
+    require(path.resolve(strict=True) == path)
+    for item in (path, *path.parents):
+        s = item.stat()
+        require(s.st_uid == 0 and not s.st_mode & 0o022)
+    require(stat.S_ISREG(path.stat().st_mode))
+    return path.read_bytes()
+
+
+def persist(record):
+    with tempfile.NamedTemporaryFile(dir=STATE, delete=False, mode='w') as f:
+        json.dump(record, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(f.name, STATE / 'receipt')
+    fd = os.open(STATE, os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def validate(q, cfg):
+    n = q['node']
+    require(cfg['enabled'] is True and cfg['uid'] == os.getuid() != 0)
+    require(cfg['cluster'] == q['cluster'] and cfg['node'] == n)
+    require(n['kind'] in ('FE', 'BE') and re.fullmatch(r'3\.3\.22[-+][\w.-]+', n['engineVersion']))
+    require(q['phase'] in FLAGS and re.fullmatch('[a-f0-9]{64}', q['dispatchKey']))
+    require(0 < q['epoch'] and 0 < q['deadlineMs'] - now() <= 130000)
+    require(-2000 <= now() - q['issuedMs'] <= 10000)
+    data = Path(cfg['dataDir'])
+    require(data.resolve(strict=True) == data and any(data.iterdir()))
+    require(data.stat().st_dev == cfg['device'] and data.stat().st_ino == cfg['inode'])
+
+
+def facts(q, cfg):
+    e = json.loads(trusted(PROBE))
+    for k in ('cluster', 'task', 'phase', 'epoch', 'node', 'seq', 'planHash', 'approval'):
+        require(q[k] == e[k])
+    require(0 <= now() - e['observedMs'] <= 5000 and now() < e['expiresMs'])
+    for flag in ('identityMatches', 'fenced', 'mounts', 'approved', 'topologyPolicyPassed'):
+        require(e[flag] is True)
+    return e
+
+
+def command(q, cfg, e, old):
+    phase = q['phase']
+    kind = q['node']['kind']
+    name = kind.lower()
+    start = phase == 'START'
+    require(start or phase == 'STOP')
+    path = Path('/opt/starrocks') / name / 'bin' / (phase.lower() + '_' + name + '.sh')
+    key = phase.lower() + 'Sha256'
+    require(hashlib.sha256(trusted(path)).hexdigest() == cfg[key] == q[key])
+    if start:
+        require(e['stopped'] is True and e['portsClosed'] is True and e['originalData'] is True)
+        return [str(path), '--daemon']
+    require(q['stopMechanism'] == kind + '_TERM_AFTER_DRAIN')
+    require(old['done'] and old['phase'] == 'DRAIN' and old['seq'] + 1 == q['seq'])
+    for key in ('epoch', 'task', 'planHash', 'node', 'cluster', 'approval'):
+        require(old[key] == q[key])
+    require(0 <= now() - old['finishedMs'] < 30000)
+    require(all(e[k] is True for k in FLAGS['DRAIN'].split()))
+    pidfile = path.parent / (name + '.pid')
+    require(pidfile.resolve(strict=True) == pidfile)
+    pid = int(pidfile.read_text().strip())
+    require(pid > 1 and pid == e['pid'] and e['pidVerified'] is True)
+    process = Path('/proc') / str(pid)
+    require(process.stat().st_uid == cfg['uid'])
+    require(str((process / 'exe').resolve(strict=True)) == cfg['executable'])
+    require(int((process / 'stat').read_text().rsplit(')', 1)[1].split()[19]) == e['startTicks'])
+    return [str(path)] + (['-g'] if kind == 'BE' else [])
+
+
+def observe(q, cfg, since, deadline):
+    while now() < deadline:
+        e = facts(q, cfg)
+        if e['observedMs'] >= since and all(e.get(k) is True for k in FLAGS[q['phase']].split()):
+            keys = 'identityMatches fenced mounts observedMs ' + FLAGS[q['phase']]
+            return dict({k: e[k] for k in keys.split()}, engineId=q['node']['engineId'],
+                        dispatchKey=q['dispatchKey'], epoch=q['epoch'])
+        time.sleep(.25)
+    raise TimeoutError()
+
+
+def handle(q, cfg, old):
+    validate(q, cfg)
+    if q.get('reconcile') is True:
+        for k in ('cluster', 'task', 'epoch', 'dispatchKey', 'node', 'phase'):
+            require(old[k] == q[k])
+        require(old.get('done') is True or old.get('sent') is True)
+        proof = observe(old, cfg, q['issuedMs'] - 500, q['deadlineMs'])
+        return dict(proof, reconciled=True)
+    require(re.fullmatch('[a-f0-9]{64}', q['planHash']))
+    require(q['epoch'] > old.get('epoch', 0) or
+            (q['epoch'] == old['epoch'] and q['task'] == old['task'] and
+             (q['seq'] > old['seq'] or (q['seq'] == old['seq'] and
+              q['phase'] == old['phase'] == 'DRAIN' and q['dispatchKey'] != old['dispatchKey']))))
+    require(q['seq'] > 0 and q['drainTimeoutSec'] in (30, 60, 120))
+    e = facts(q, cfg)
+    changes = q['phase'] in ('STOP', 'START')
+    if changes:
+        args = command(q, cfg, e, old)
+    receipt = {k: q[k] for k in ('cluster', 'task', 'phase', 'epoch', 'dispatchKey', 'node',
+                                  'seq', 'planHash', 'approval')}
+    since = now()
+    deadline = q['deadlineMs']
+    if q['phase'] == 'DRAIN':
+        deadline = min(deadline, since + q['drainTimeoutSec'] * 1000)
+    persist(dict(receipt, done=False, sent=changes))
+    if changes:
+        require(now() + 1000 < deadline)
+        subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, cwd='/', timeout=(deadline-now())/1000,
+                       env={'PATH': '/usr/bin:/bin', 'LANG': 'C'}, check=True)
+    proof = observe(q, cfg, since, deadline)
+    persist(dict(receipt, done=True, finishedMs=now()))
+    return proof
+
+
+def main():
+    os.umask(0o077)
+    require(sys.argv[1:] == ['--stdio-v1'])
+    require(os.environ.get('SSH_ORIGINAL_COMMAND') == '/usr/local/libexec/starops-guard --stdio-v1')
+    require(STATE.resolve(strict=True) == STATE and STATE.stat().st_uid == os.getuid())
+    require(not STATE.stat().st_mode & 0o077)
+    data = sys.stdin.buffer.readline(32769)
+    require(data.endswith(b'\n') and len(data) <= 32768)
+    with open(STATE / 'lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        path = STATE / 'receipt'
+        old = json.loads(path.read_bytes()) if path.exists() else {}
+        print(json.dumps(handle(json.loads(data), json.loads(trusted(CONFIG)), old)))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception:
+        sys.exit(1)

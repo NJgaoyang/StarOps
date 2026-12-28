@@ -1,0 +1,276 @@
+{
+  "version": "1.9.1",
+  "actions": [
+    "overview.view",
+    "overview.export",
+    "node.view",
+    "node.config",
+    "node.export",
+    "node.start",
+    "node.stop",
+    "node.restart",
+    "node.batch",
+    "node.rolling",
+    "node.logs",
+    "performance.view",
+    "performance.export",
+    "storage.view",
+    "storage.partition",
+    "storage.export",
+    "sql.view",
+    "sql.analyze",
+    "sql.plan",
+    "sql.raw",
+    "sql.export",
+    "sql.cancel",
+    "sql.disconnect",
+    "load.view",
+    "load.error",
+    "load.retry",
+    "mv.view",
+    "mv.definition",
+    "mv.refresh",
+    "alert.view",
+    "alert.ack",
+    "alert.close",
+    "alert.rule",
+    "alert.ding",
+    "inspection.view",
+    "inspection.run",
+    "inspection.export",
+    "audit.view",
+    "audit.all",
+    "audit.export",
+    "settings.view",
+    "task.view",
+    "task.control",
+    "cluster.lifecycle",
+    "sql.editor",
+    "sql.clusterQuery",
+    "sql.groups",
+    "sql.catalog",
+    "sql.connect"
+  ],
+  "requires": {
+    "overview.export": [
+      "overview.view"
+    ],
+    "node.config": [
+      "node.view"
+    ],
+    "node.export": [
+      "node.view"
+    ],
+    "node.start": [
+      "node.view",
+      "task.view"
+    ],
+    "node.stop": [
+      "node.view",
+      "task.view"
+    ],
+    "node.restart": [
+      "node.view",
+      "task.view"
+    ],
+    "node.batch": [
+      "node.view",
+      "task.view"
+    ],
+    "node.rolling": [
+      "node.view",
+      "task.view"
+    ],
+    "node.logs": [
+      "node.view"
+    ],
+    "performance.export": [
+      "performance.view"
+    ],
+    "storage.partition": [
+      "storage.view"
+    ],
+    "storage.export": [
+      "storage.view"
+    ],
+    "sql.analyze": [
+      "sql.view"
+    ],
+    "sql.plan": [
+      "sql.view"
+    ],
+    "sql.raw": [
+      "sql.view"
+    ],
+    "sql.export": [
+      "sql.view"
+    ],
+    "sql.disconnect": [
+      "sql.connect",
+      "sql.view"
+    ],
+    "sql.cancel": [
+      "sql.view",
+      "task.view"
+    ],
+    "load.error": [
+      "load.view"
+    ],
+    "load.retry": [
+      "load.view",
+      "task.view"
+    ],
+    "mv.definition": [
+      "mv.view"
+    ],
+    "mv.refresh": [
+      "mv.view",
+      "task.view"
+    ],
+    "alert.ack": [
+      "alert.view"
+    ],
+    "alert.close": [
+      "alert.view"
+    ],
+    "alert.rule": [
+      "alert.view"
+    ],
+    "alert.ding": [
+      "alert.view"
+    ],
+    "inspection.run": [
+      "inspection.view"
+    ],
+    "inspection.export": [
+      "inspection.view"
+    ],
+    "audit.all": [
+      "audit.view"
+    ],
+    "audit.export": [
+      "audit.view"
+    ],
+    "task.control": [
+      "task.view"
+    ],
+    "cluster.lifecycle": [
+      "node.view",
+      "task.view"
+    ],
+    "sql.editor": [
+      "sql.view"
+    ],
+    "sql.groups": [
+      "sql.view"
+    ],
+    "sql.catalog": [
+      "sql.view"
+    ],
+    "sql.connect": [
+      "sql.view"
+    ],
+    "sql.clusterQuery": [
+      "sql.view",
+      "sql.editor",
+      "sql.catalog"
+    ]
+  },
+  "fieldGuards": {
+    "Cluster.seedAddresses": "ADMIN",
+    "Cluster.monitorTls": "ADMIN",
+    "Cluster.webMonitor": "ADMIN",
+    "Cluster.pendingHosts": "ADMIN",
+    "Load.errorMasked": "load.error",
+    "Load.advice": "load.error",
+    "Mv.definitionMasked": "mv.definition",
+    "Node.sshState": "ADMIN",
+    "Node.engineId": "ADMIN",
+    "Finding.operatorKey": "sql.plan",
+    "Query.profileState": "sql.plan",
+    "Template.profileCount": "sql.plan",
+    "NavState.pendingAlerts": "alert.view",
+    "NavState.activeTaskId": "task.view",
+    "NavState.activeTaskCount": "task.view",
+    "Overview.topNodes": "node.view",
+    "Overview.capacity": "storage.view",
+    "Overview.activeAlerts": "alert.view",
+    "Overview.trend": "performance.view",
+    "NodeDigest.activeTasks": "task.view",
+    "Task.deliveries": "task.view",
+    "TaskStep.errorCode": "task.view",
+    "NodeDetails.cpuTrend": "performance.view",
+    "Overview.online": "node.view",
+    "Overview.total": "node.view",
+    "Settings.monitorAccountMasked": "ADMIN",
+    "QueryOptions.templatesAvailable": "sql.plan",
+    "Query.linkBasis": "node.view"
+  },
+  "transition": {
+    "ACK": "alert.ack",
+    "CLOSE": "alert.close",
+    "REOPEN": "alert.close"
+  },
+  "export": {
+    "OVERVIEW": "overview.export",
+    "NODE": "node.export",
+    "PERFORMANCE": "performance.export",
+    "STORAGE": "storage.export",
+    "SQL": "sql.export",
+    "INSPECTION": "inspection.export",
+    "AUDIT": "audit.export"
+  },
+  "operation": {
+    "START@SINGLE": [
+      "node.start"
+    ],
+    "START@BATCH": [
+      "node.start",
+      "node.batch"
+    ],
+    "START@CLUSTER": [
+      "cluster.lifecycle"
+    ],
+    "STOP@SINGLE": [
+      "node.stop"
+    ],
+    "STOP@BATCH": [
+      "node.stop",
+      "node.batch"
+    ],
+    "STOP@CLUSTER": [
+      "cluster.lifecycle"
+    ],
+    "RESTART@SINGLE": [
+      "node.restart"
+    ],
+    "RESTART@BATCH": [
+      "node.restart",
+      "node.batch"
+    ],
+    "RESTART@CLUSTER": [
+      "cluster.lifecycle"
+    ],
+    "ROLLING_RESTART@CLUSTER": [
+      "node.rolling"
+    ],
+    "ROLLING_RESTART@FE": [
+      "node.rolling"
+    ],
+    "ROLLING_RESTART@BE": [
+      "node.rolling"
+    ],
+    "CANCEL_QUERY@WORKLOAD": [
+      "sql.cancel"
+    ],
+    "REFRESH_MV@WORKLOAD": [
+      "mv.refresh"
+    ],
+    "RETRY_LOAD@WORKLOAD": [
+      "load.retry"
+    ]
+  },
+  "maintenance": "按操作者、授权范围、动作及实际有效期过滤窗口。",
+  "control": "本人拥有 task.control 和原动作权限，或管理员。RECONCILE 仅管理员。均校验安全与当前执行代次。",
+  "default": "DENY"
+}

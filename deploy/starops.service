@@ -1,0 +1,21 @@
+[Unit]
+Description=StarOps
+After=network-online.target
+[Service]
+Type=simple
+User=starops
+Group=starops
+WorkingDirectory=/opt/starops
+ExecStart=/opt/starops/bin/foreground.sh
+TimeoutStartSec=180
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/starops/conf /opt/starops/logs /opt/starops/run
+RestartSec=10
+TimeoutStopSec=90
+UMask=0077
+[Install]
+WantedBy=multi-user.target

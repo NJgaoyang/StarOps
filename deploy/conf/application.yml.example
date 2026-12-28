@@ -1,0 +1,8 @@
+# 复制到 安装目录的 conf/application.yml 后生效。域名按实际反向代理填写。
+starops:
+  secure: true
+  origin: "https://ops.example.org"
+  notifications: false
+server:
+  address: 127.0.0.1
+  port: 18180

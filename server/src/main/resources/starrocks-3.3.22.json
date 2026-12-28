@@ -1,0 +1,92 @@
+{
+  "engineVersion": "3.3.22",
+  "deployment": "Linux shared-nothing, registered FE/BE only",
+  "unknownBuild": "READ_ONLY_REPROBE",
+  "liveMode": "PER_FE",
+  "globalMode": "OPTIONAL_PARTIAL",
+  "allowQueryCancel": false,
+  "audit": {
+    "preferredModule": "query",
+    "platformSlowComparison": "GTE",
+    "nativeSlowLogComparison": "GT",
+    "nativeDefaultThresholdMs": 5000,
+    "slowOnlyCoverage": "PARTIAL"
+  },
+  "queryDetail": {
+    "path": "/api/query_detail",
+    "cursor": "event_time",
+    "cursorUnit": "ns",
+    "storage": "decimal-string",
+    "pollSeconds": 5,
+    "overlapNs": "5000000000",
+    "defaultCacheSeconds": 30,
+    "defaultEnabled": false
+  },
+  "profiles": {
+    "defaultEnabled": false,
+    "bigQueryThresholdDefaultSec": 30,
+    "defaultReservedCount": 500,
+    "requireCoordinator": true,
+    "allowReplay": false
+  },
+  "streamLoads": {
+    "allowedTypes": [
+      "STREAM_LOAD",
+      "PARALLEL_STREAM_LOAD"
+    ],
+    "success": "FINISHED",
+    "endType": "DATETIME",
+    "timeBasis": "FINISH",
+    "dedup": [
+      "clusterId",
+      "DB_NAME",
+      "TXN_ID"
+    ],
+    "mustVerifyBytes": true
+  },
+  "operations": {
+    "enabled": false,
+    "allowForce": false,
+    "allowRawClientCommand": false,
+    "requireExternalDrain": true,
+    "allowTimeoutFlag": false,
+    "allowUnknownPid": false,
+    "afterDispatchTimeout": "NEEDS_REVIEW",
+    "beforeDispatchTimeout": "PAUSED",
+    "mappings": {
+      "START_FE": [
+        "fe/bin/start_fe.sh",
+        "--daemon"
+      ],
+      "START_BE": [
+        "be/bin/start_be.sh",
+        "--daemon"
+      ],
+      "STOP_FE": [
+        "fe/bin/stop_fe.sh"
+      ],
+      "STOP_BE": [
+        "be/bin/stop_be.sh",
+        "-g"
+      ]
+    },
+    "stopMechanism": {
+      "FE": "FE_TERM_AFTER_DRAIN",
+      "BE": "BE_TERM_AFTER_DRAIN"
+    },
+    "requiredEvidence": [
+      "approvedAsset",
+      "deploymentMatches",
+      "exactBuild",
+      "templateVerified",
+      "identityMatches",
+      "changeAuthorized",
+      "freshPreflight",
+      "exclusiveLease",
+      "maintenancePolicyPassed",
+      "topologyPolicyPassed",
+      "trafficBlocked",
+      "drainConfirmed"
+    ]
+  }
+}
