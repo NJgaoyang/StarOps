@@ -41,6 +41,7 @@ cp -a build/runtime "$root/runtime"
 cp target/starops.jar "$root/lib/"
 cp -r contracts server/src/main/resources/db/migration "$root/"
 cp README.md "$root/"
+install -Dm644 docs/images/cluster-overview.png "$root/docs/images/cluster-overview.png"
 cp docs/DESIGN-1.9.31.md docs/DEPLOY-1.9.31.md docs/CONFIG-1.9.31.md docs/ACCEPTANCE-1.9.0.md docs/PRODUCTION-1.7.md docs/CHANGES-1.5.md "$root/docs/"
 {
  echo 'StarOps 1.9.31 | linux-x86_64 | LIVE'
