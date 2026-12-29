@@ -42,7 +42,8 @@ class TrendTest {
     assertEquals(0, ps.getFirst().num("value"));
     assertEquals("暂无业务查询样本", ps.get(1).s("reason"));
     assertFalse(ps.get(1).containsKey("value"));
-    assertTrue(ps.get(2).b("interrupted"));
+    assertTrue(ps.get(2).b("recoveredGap"));
+    assertFalse(ps.get(2).b("interrupted"));
     assertFalse(ps.get(2).containsKey("value"));
     assertFalse(ps.getLast().b("interrupted"));
   }
@@ -116,6 +117,7 @@ class TrendTest {
     assertTrue(
         Metrics.annotate(ps, gaps, "stream_load_handled_qps", "cluster", "", 0, 30000, 15000));
     assertEquals("采集请求超时", ps.getFirst().get("reason"));
+    assertTrue(ps.getLast().b("recoveredGap"));
     assertEquals("PARTIAL", ps.getLast().get("quality"));
     assertEquals(1, ps.getLast().n("value"));
     assertFalse(Metrics.failureReason("unknown_endpoint").contains("unknown_endpoint"));
@@ -126,5 +128,76 @@ class TrendTest {
     assertEquals(30000, PollScheduler.nextPoll(15000, 15500, 15000));
     assertEquals(45000, PollScheduler.nextPoll(30000, 30700, 15000));
     assertEquals(105000, PollScheduler.nextPoll(45000, 90000, 15000));
+  }
+
+  @Test
+  void recoveredGapsFollowActualBucketCoverage() {
+    var closed =
+        j(
+            "collector",
+            "audit",
+            "target",
+            "2240",
+            "beg",
+            0,
+            "end",
+            75000,
+            "code",
+            "AUDIT_LINE_LONG");
+    var ps =
+        Metrics.points(
+            List.of(
+                j("idx", 0, "val", 0, "duration", 15000),
+                j("idx", 1, "val", 1, "duration", 14000),
+                j("idx", 2, "val", 4, "duration", 15000, "bad", true),
+                j("idx", 3, "resetFlag", 1)),
+            0,
+            90000,
+            15000,
+            15000,
+            false);
+    assertTrue(Metrics.annotate(ps, List.of(closed), "read_qps", "cluster", "", 0, 90000, 15000));
+    assertFalse(ps.getFirst().b("recoveredGap"));
+    assertFalse(ps.getFirst().containsKey("reason"));
+    assertEquals("OK", ps.getFirst().s("quality"));
+    for (int i = 1; i <= 4; i++) assertTrue(ps.get(i).b("recoveredGap"));
+    assertFalse(ps.getLast().b("recoveredGap"));
+    var full =
+        Metrics.points(
+            List.of(j("idx", 0, "val", 0, "duration", 15000)), 0, 15000, 15000, 15000, false);
+    assertFalse(
+        Metrics.annotate(full, List.of(closed), "read_qps", "cluster", "", 0, 15000, 15000));
+  }
+
+  @Test
+  void activeWinsEvenWhenNoSamplesAndForEitherOrder() {
+    J active = j("collector", "audit", "target", "2240", "beg", 15000, "code", "TIMEOUT");
+    J closed = j("collector", "audit", "target", "2241", "beg", 0, "end", 30000);
+    for (var gaps : List.of(List.of(active, closed), List.of(closed, active))) {
+      var ps = Metrics.points(List.of(), 0, 30000, 15000, 15000, false);
+      assertTrue(Metrics.annotate(ps, gaps, "read_qps", "cluster", "", 0, 30000, 15000));
+      assertTrue(ps.getFirst().b("recoveredGap"));
+      assertTrue(ps.getLast().b("interrupted"));
+      assertFalse(ps.getLast().b("recoveredGap"));
+      assertEquals("采集请求超时", ps.getLast().s("reason"));
+    }
+  }
+
+  @Test
+  void coarserAuditBucketsRequireEveryFeAndPeriod() {
+    assertEquals(0.25, Metrics.auditCoverage(2, 2, 60000, 15000));
+    assertEquals(1.0, Metrics.auditCoverage(8, 2, 60000, 15000));
+    assertEquals(1.0, Metrics.auditCoverage(1, 1, 3000, 15000));
+    var ps =
+        Metrics.points(
+            List.of(j("idx", 0, "val", 0, "duration", 60000, "auditCoverage", 0.75)),
+            0,
+            60000,
+            60000,
+            15000,
+            false);
+    assertEquals("PARTIAL", ps.getFirst().s("quality"));
+    assertEquals(0, ps.getFirst().n("value"));
+    assertEquals(.75, ps.getFirst().num("coverage"));
   }
 }

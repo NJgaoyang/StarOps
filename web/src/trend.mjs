@@ -4,6 +4,28 @@ export function intervalLabel(seconds) {
   return seconds % 60 ? seconds + " 秒" : seconds / 60 + " 分钟";
 }
 
+export function hasTrend(s) {
+  return s.points?.some(
+    (p) => p.value != null || p.interrupted || p.recoveredGap,
+  );
+}
+
+export function gapBands(lines, count) {
+  return Array.from({ length: count }, (_, i) => {
+    if (lines.some((l) => l.points[i]?.interrupted)) return "active";
+    return lines.some((l) => l.points[i]?.recoveredGap) ? "recovered" : null;
+  });
+}
+
+export function gapLabel(p) {
+  if (p?.interrupted) return "采集中断";
+  if (p?.recoveredGap)
+    return p.value == null
+      ? "采集已恢复，历史数据缺失"
+      : "采集已恢复，历史数据不完整";
+  return "";
+}
+
 export function validPeriods(s) {
   return s.points.filter((p) => p.value != null).length;
 }
@@ -44,7 +66,7 @@ export function lineData(points, step, scale = 1) {
   let prev = -1;
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
-    if (p.interrupted || p.quality === "RESET") {
+    if (p.interrupted || p.recoveredGap || p.quality === "RESET") {
       prev = -1;
       continue;
     }
@@ -84,7 +106,8 @@ export function missingPeriods(points, step) {
         : p.quality === "RESET"
           ? "计数器重置"
           : "未记录具体原因");
-    if (!span.reasons.includes(reason)) span.reasons.push(reason);
+    const detail = p.recoveredGap ? gapLabel(p) + " · " + reason : reason;
+    if (!span.reasons.includes(detail)) span.reasons.push(detail);
     span.end = p.until ?? parseTime(p.at) + step * 1000;
     span.count++;
     count++;

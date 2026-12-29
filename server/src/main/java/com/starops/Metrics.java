@@ -211,7 +211,7 @@ class Metrics {
   }
 
   // 只有审计确实到达的时段才可计零。缺失的时段保留断点，不回退到 FE 总计数。
-  List<J> businessQps(String c, String node, long from, long to, long step) {
+  List<J> businessQps(String c, String node, long from, long to, long step, long interval) {
     boolean cluster = node.equals("cluster");
     long expected =
         cluster
@@ -223,17 +223,21 @@ class Metrics {
     var rows =
         db.rows(
             """
-            select (unix_timestamp(started_at)*1000-?) div ? idx,
-                   sum(case when %s then 1 else 0 end) amount, count(distinct fe_node_id) covered
-            from query_exec
-            where cluster_id=? and started_at>=? and started_at<? and origin_label='AUDIT'
-              and state_code in ('SUCCESS','FAILED','TIMEOUT','CANCELLED')
-              and (? or fe_node_id=?)
-            group by idx order by idx
-            """
+select (unix_timestamp(started_at)*1000-?) div ? idx,
+       sum(case when %s then 1 else 0 end) amount,
+       count(distinct fe_node_id, mod(unix_timestamp(started_at)*1000-?, ?) div ?) covered
+from query_exec
+where cluster_id=? and started_at>=? and started_at<? and origin_label='AUDIT'
+  and state_code in ('SUCCESS','FAILED','TIMEOUT','CANCELLED')
+  and (? or fe_node_id=?)
+group by idx order by idx
+"""
                 .formatted(SqlSource.BUSINESS_SQL),
             from,
             step,
+            from,
+            step,
+            interval,
             c,
             ts(from),
             ts(to),
@@ -243,10 +247,17 @@ class Metrics {
       long duration = Math.min(step, to - from - step * row.n("idx"));
       double rate = row.n("amount") * 1000.0 / duration;
       row.with("duration", duration, "val", rate, "lo", rate, "hi", rate);
-      if (cluster && expected > 1 && row.n("covered") < expected)
-        row.with("bad", true, "detail", "未确认全部 FE 的审计覆盖");
+      // Repeated events from one FE in a single sample period cannot fill other periods.
+      double coverage = auditCoverage(row.n("covered"), expected, duration, interval);
+      row.with("auditCoverage", coverage);
+      if (coverage < 1) row.with("bad", true, "detail", "未确认全部 FE 和采集周期的审计覆盖");
     }
     return rows;
+  }
+
+  static double auditCoverage(long covered, long expected, long duration, long interval) {
+    long periods = Math.ceilDiv(duration, interval);
+    return Math.min(1d, (double) covered / (Math.max(1, expected) * periods));
   }
 
   List<J> buckets(String c, String node, String key, long from, long to, long step) {
@@ -310,13 +321,13 @@ group by idx order by idx
 
   static List<J> points(
       List<J> rows, long from, long to, long step, long interval, boolean counter) {
-    if (rows.isEmpty()) return List.of();
     Map<Long, J> by = new HashMap<>();
     rows.forEach(r -> by.put(r.n("idx"), r));
     List<J> points = new ArrayList<>();
     for (long t = from, i = 0; t < to; t += step, i++) {
       J r = by.getOrDefault(i, j());
       double rate = Math.min(1, r.num("duration") / Math.max(interval, Math.min(step, to - t)));
+      if (r.containsKey("auditCoverage")) rate = r.num("auditCoverage");
       String q =
           !r.containsKey("val")
               ? r.b("resetFlag") ? "RESET" : "GAP"
@@ -546,7 +557,7 @@ select 1 present where exists(select 1 from latency_distribution
       long start,
       long stop,
       long step) {
-    boolean interrupted = false;
+    boolean marked = false;
     String source = collector(k, node, basis);
     for (J p : ps) {
       if (!p.s("quality").equals("GAP")) continue;
@@ -566,15 +577,26 @@ select 1 present where exists(select 1 from latency_distribution
       if (!kind.isEmpty() && !in(gap.s("kind"), "", kind)) continue;
       long a = gap.n("beg"), b = gap.n("end", stop);
       if (a >= stop || b <= start) continue;
-      interrupted = true;
+      boolean recovered = gap.containsKey("end");
       int first = (int) ((Math.max(start, a) - start) / step);
       for (int i = first; i < ps.size() && start + i * step < b; i++) {
         J p = ps.get(i);
-        p.with("interrupted", true, "reason", failureReason(gap.s("code")));
+        if (p.b("interrupted")) continue;
+        boolean complete =
+            p.containsKey("value") && p.s("quality").equals("OK") && p.num("coverage") >= 1;
+        if (recovered && complete) continue;
+        marked = true;
+        p.with(
+            "interrupted",
+            recovered ? null : true,
+            "recoveredGap",
+            recovered ? true : null,
+            "reason",
+            failureReason(gap.s("code")));
         if (p.s("quality").equals("OK")) p.with("quality", "PARTIAL");
       }
     }
-    return interrupted;
+    return marked;
   }
 
   J series(Request x, String k, String node) {
@@ -595,7 +617,7 @@ select 1 present where exists(select 1 from latency_distribution
     boolean business = !cfg.mock() && in(k, "read_qps", "fe_queries");
     var rows =
         business
-            ? businessQps(x.c, node, from, to, step)
+            ? businessQps(x.c, node, from, to, step, interval)
             : distribution ? latency(x, k, from, to, step) : buckets(x.c, node, k, from, to, step);
     // 仅整段没有直报时才使用本节点审计，避免同一曲线混合不同统计口径。
     boolean feAudit =
@@ -624,9 +646,10 @@ and g.collector_key in ('audit','metrics','host_metrics','latency_distribution',
     long sampleMs = distribution ? 15000 : interval;
     boolean counter = primary.contains(k) || EngineMetrics.counter(k);
     var ps = points(rows, from, to, step, sampleMs, counter);
-    boolean interrupted = annotate(ps, x.chartGaps, k, node, basis, from, to, step);
+    boolean marked = annotate(ps, x.chartGaps, k, node, basis, from, to, step);
+    if (rows.isEmpty() && !marked) ps = List.of();
     double cov = ps.stream().mapToDouble(p -> p.num("coverage")).average().orElse(0);
-    J summary = j("coverage", cov, "estimated", estimated || interrupted || cov < 0.99);
+    J summary = j("coverage", cov, "estimated", estimated || marked || cov < 0.99);
     if (feAudit || (distribution && rows.stream().anyMatch(r -> r.containsKey("samples"))))
       summary.with("samples", rows.stream().mapToLong(r -> r.n("samples")).sum());
     var stats =
@@ -717,7 +740,7 @@ and g.collector_key in ('audit','metrics','host_metrics','latency_distribution',
     if (business) {
       source = rows.isEmpty() ? "该时段没有 SQL 审计记录，请检查 FE 审计采集" : "SQL 审计 · 业务查询和数据变更（含失败）";
       if (rows.stream().anyMatch(r -> r.b("bad"))) {
-        source += " · 部分时段未确认全部 FE 覆盖";
+        source += " · 部分时段未确认全部 FE 和采集周期的覆盖";
         summary.with("estimated", true, "totalQuality", "PARTIAL");
       }
     } else if (feAudit) {
@@ -730,7 +753,8 @@ and g.collector_key in ('audit','metrics','host_metrics','latency_distribution',
       summary.with("samples", 0);
     }
 
-    if (interrupted && stats.getCount() == 0) source = "此时段有采集中断，暂无有效样本";
+    if (marked && stats.getCount() == 0)
+      source = ps.stream().anyMatch(p -> p.b("interrupted")) ? "采集中断，暂无有效样本" : "采集已恢复，历史数据缺失";
     J out =
         j(
             "metric",

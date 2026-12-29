@@ -5,7 +5,7 @@ import { inject, ref, watch } from "vue";
 import { api, keys, can, colors, query, num, date, ok } from "./api";
 import { stored, save, unitNotes } from "./work";
 import { metrics as catalog } from "../../contracts/monitoring.json";
-import { format, unit } from "./trend.mjs";
+import { hasTrend, format, unit } from "./trend.mjs";
 import { Chart } from "./lazy";
 const { data } = inject<any>("app");
 const preset = ref(
@@ -179,11 +179,7 @@ watch(data, () => !draft.value && draw(), { immediate: true });
         </h2>
         <b>{{ format(s, s.last?.value ?? s.summary.current) }}</b>
       </div>
-      <Chart
-        v-if="s.points.some((v: any) => v.value != null)"
-        :data="s"
-        :color="colors[i % 8]"
-      />
+      <Chart v-if="hasTrend(s)" :data="s" :color="colors[i % 8]" />
       <p class="empty" v-else>{{ s.source }}</p>
       <small v-if="s.last"
         >最近 {{ date(s.last.at) }} · {{ num(s.summary.samples) }} 条查询</small

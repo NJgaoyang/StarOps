@@ -5,7 +5,7 @@ import { Maximize2, Minimize2 } from "lucide-vue-next";
 import { metrics } from "../../contracts/monitoring.json";
 import { unitNotes } from "./work";
 import { api, colors, query, date, num } from "./api";
-import { validPeriods, format, unit } from "./trend.mjs";
+import { hasTrend, validPeriods, format, unit } from "./trend.mjs";
 import { Chart } from "./lazy";
 const props = defineProps<{ kind: string; nodes: any[] }>();
 const { data, windowTime, nodeSelection } = inject<any>("app");
@@ -148,11 +148,7 @@ function display(s: any, v: any) {
           </button>
         </div>
       </div>
-      <Chart
-        v-if="s.summary.max != null"
-        :data="s"
-        :color="colors[i % colors.length]"
-      />
+      <Chart v-if="hasTrend(s)" :data="s" :color="colors[i % colors.length]" />
       <div class="empty" v-else>{{ s.source }}</div>
       <div v-if="s.summary.max != null" class="head">
         <small

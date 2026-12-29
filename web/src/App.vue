@@ -750,7 +750,7 @@ provide("app", {
         </button>
       </form>
       <footer class="login-footer">
-        <small>StarOps v1.9.32</small>
+        <small>StarOps v1.9.33</small>
         <button
           type="button"
           :aria-label="backdropPaused ? '播放背景动画' : '暂停背景动画'"

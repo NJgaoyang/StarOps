@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasTrend } from "./trend.mjs";
 import { computed, inject, ref, watch } from "vue";
 import { api, colors, num, query, date } from "./api";
 
@@ -12,19 +13,18 @@ const level = ref<number | "QPS">(95),
   unit = computed(() => (qps.value ? "次/秒" : "毫秒")),
   waiting = ref(false),
   lines = ref<any[]>([]);
-const visible = computed(() =>
-  lines.value.filter((s) => s.points?.some((p: any) => p.value != null)),
-);
+const visible = computed(() => lines.value.filter((s) => hasTrend(s)));
 const latest = computed(() =>
   visible.value
-    .map((s) => s.last?.at)
+    .filter((s) => s.last)
+    .map((s) => s.last.at)
     .sort()
     .at(-1),
 );
 const maximum = computed(
   () =>
     visible.value
-      .filter((s) => s.last?.at === latest.value)
+      .filter((s) => s.last && s.last.at === latest.value)
       .sort((a, b) => b.last.value - a.last.value)[0],
 );
 let request = 0;

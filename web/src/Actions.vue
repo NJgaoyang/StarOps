@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasTrend } from "./trend.mjs";
 import { computed, inject, ref, watch, onMounted } from "vue";
 import {
   api,
@@ -755,7 +756,7 @@ onMounted(async () => {
           <template v-if="info.cpuTrend"
             ><h2>CPU 使用率 · %</h2>
             <Chart
-              v-if="info.cpuTrend.points?.some((p: any) => p.value != null)"
+              v-if="hasTrend(info.cpuTrend)"
               :data="info.cpuTrend"
               color="#266ac1"
             />

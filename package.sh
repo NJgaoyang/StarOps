@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-NAME=starops-1.9.32-linux
+NAME=starops-1.9.33-linux
 mkdir -p build
 if [[ ${1:-} != --assemble ]];then
  npm --prefix web ci --no-fund --no-audit
@@ -42,9 +42,9 @@ cp target/starops.jar "$root/lib/"
 cp -r contracts server/src/main/resources/db/migration "$root/"
 cp README.md "$root/"
 install -Dm644 docs/images/cluster-overview.png "$root/docs/images/cluster-overview.png"
-cp docs/DESIGN-1.9.32.md docs/DEPLOY-1.9.32.md docs/CONFIG-1.9.32.md docs/ACCEPTANCE-1.9.0.md docs/PRODUCTION-1.7.md docs/CHANGES-1.5.md "$root/docs/"
+cp docs/DESIGN-1.9.33.md docs/DEPLOY-1.9.33.md docs/CONFIG-1.9.33.md docs/ACCEPTANCE-1.9.0.md docs/PRODUCTION-1.7.md docs/CHANGES-1.5.md "$root/docs/"
 {
- echo 'StarOps 1.9.32 | linux-x86_64 | LIVE'
+ echo 'StarOps 1.9.33 | linux-x86_64 | LIVE'
  build/runtime/bin/java -version 2>&1
  grep 'BOOT-INF/lib/.*jar' build/archive.lst
 } >"$root/VERSION"

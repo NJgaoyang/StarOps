@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "StarOps V1.3 开发契约 · StarRocks 3.3.22",
-    "version": "1.9.32",
+    "version": "1.9.33",
     "description": "同源 /api/v1。ID 使用十进制字符串，时间带偏移，缺失字段不返回。写请求使用 CSRF 和幂等键。字段可选不等于默认可读，详见权限策略。 3.3.22 下预检拒绝 CANCEL_QUERY。授权与能力需同时满足，支持的服务动作只适用于验证过的构建和模板。"
   },
   "servers": [
@@ -8352,7 +8352,11 @@
           },
           "interrupted": {
             "type": "boolean",
-            "description": "时间段内存在对应采集器的失败记录"
+            "description": "该时段与尚未恢复的采集中断重叠"
+          },
+          "recoveredGap": {
+            "type": "boolean",
+            "description": "对应采集已恢复，但本时段采样缺失或覆盖不完整"
           },
           "at": {
             "type": "string",

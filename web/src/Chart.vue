@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, onMounted, onUnmounted, watch } from "vue";
+import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 import * as ec from "echarts/core";
 import { BarChart, LineChart } from "echarts/charts";
 import {
@@ -14,6 +14,8 @@ import "element-plus/es/components/popover/style/css";
 import { beijingIso } from "./time.mjs";
 import { date } from "./api";
 import {
+  gapBands,
+  gapLabel,
   lineData,
   missingPeriods,
   symbolSize,
@@ -32,16 +34,23 @@ ec.use([
 const props = defineProps<{ data: any; color: string; small?: boolean }>();
 const host = ref<HTMLDivElement>();
 const touch = window.matchMedia("(hover: none)").matches;
-const interrupted = shallowRef(false);
+
 const lines = computed(() => {
   const s = props.data;
   return s.lines || [{ name: "当前", points: s.points, color: props.color }];
 });
+const bands = computed(() => gapBands(lines.value, props.data.points.length));
+const interrupted = computed(() => bands.value.includes("active"));
+const recovered = computed(() => bands.value.includes("recovered"));
 const gaps = computed(() =>
   lines.value
     .filter((line) =>
       line.points.some(
-        (p) => p.value != null || p.interrupted || p.quality === "RESET",
+        (p) =>
+          p.value != null ||
+          p.interrupted ||
+          p.recoveredGap ||
+          p.quality === "RESET",
       ),
     )
     .map((line) => ({
@@ -122,20 +131,26 @@ function paint() {
           },
     };
   });
-  const interruptions = s.points.map((_, i) =>
-    (s.lines || [s]).some((l) => l.points[i]?.interrupted) ? 1 : null,
-  );
-  interrupted.value = interruptions.includes(1);
-  if (!small && interrupted.value)
+  if (interrupted.value || recovered.value)
     series.push({
       type: "bar",
       silent: true,
       z: 0,
       yAxisIndex: 1,
       barWidth: "100%",
-      barMinWidth: 3,
-      itemStyle: { color: "rgba(202,55,41,.15)" },
-      data: interruptions,
+      data: bands.value.map((state) =>
+        state
+          ? {
+              value: 1,
+              itemStyle: {
+                color:
+                  state === "active"
+                    ? "rgba(202,55,41,.15)"
+                    : "rgba(245,139,24,.21)",
+              },
+            }
+          : null,
+      ),
       tooltip: { show: false },
     });
   chart.setOption(
@@ -156,9 +171,9 @@ function paint() {
               const p = points[i];
               const value =
                 p?.value == null ? "—" : format(s, p.value) + " " + unit(s);
-              const detail = p?.interrupted
-                ? ["采集中断", p.reason].filter(Boolean).join(" · ")
-                : p?.reason;
+              const detail = [gapLabel(p), p?.reason]
+                .filter(Boolean)
+                .join(" · ");
               return [name, value, detail].filter(Boolean).join("  ");
             })
             .join("\n");
@@ -219,7 +234,10 @@ onUnmounted(() => {
     class="chart"
     :class="{ small }"
   ></div>
-  <div class="trend-key" v-if="!small && (gaps.length || interrupted)">
+  <div
+    class="trend-key"
+    v-if="!small && (gaps.length || interrupted || recovered)"
+  >
     <ElPopover
       v-if="gaps.length"
       :trigger="touch ? 'click' : ['hover', 'focus']"
@@ -235,9 +253,7 @@ onUnmounted(() => {
           <Info :size="16" aria-hidden="true" />
         </button>
       </template>
-      <div class="gap-title">
-        <b>采样缺失明细</b><small>北京时间</small>
-      </div>
+      <div class="gap-title"><b>采样缺失明细</b><small>北京时间</small></div>
       <div class="gap-list" tabindex="0" role="region" aria-label="缺失时段">
         <section v-for="(line, i) in gaps" :key="i">
           <div class="gap-title">
@@ -256,11 +272,13 @@ onUnmounted(() => {
       </div>
     </ElPopover>
     <strong v-if="interrupted">采集中断</strong>
+    <strong v-if="recovered" class="recovered">已恢复，历史数据不完整</strong>
   </div>
 </template>
 <style scoped>
 .trend-key {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   vertical-align: middle;
   gap: 6px;
@@ -327,6 +345,12 @@ onUnmounted(() => {
   margin: 2px 0 0;
   color: var(--muted);
   font-size: 12px;
+}
+.trend-key .recovered {
+  color: #9b4a05;
+}
+.trend-key .recovered:before {
+  background: #ffdbad;
 }
 .trend-key strong {
   font-weight: 500;

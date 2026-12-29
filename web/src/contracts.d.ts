@@ -1909,8 +1909,10 @@ export interface components {
              * @description 最后一个不足完整粒度的时段实际截止时间，不含该时刻
              */
             until?: string;
-            /** @description 时间段内存在对应采集器的失败记录 */
+            /** @description 该时段与尚未恢复的采集中断重叠 */
             interrupted?: boolean;
+            /** @description 对应采集已恢复，但本时段采样缺失或覆盖不完整 */
+            recoveredGap?: boolean;
             /** Format: date-time */
             at: string;
             /**

@@ -14,7 +14,7 @@ import {
 } from "lucide-vue-next";
 import { can, cid, date, num, bytes, label, colors } from "./api";
 import { unitNotes } from "./work";
-import { format, unit } from "./trend.mjs";
+import { hasTrend, format, unit } from "./trend.mjs";
 import { Chart } from "./lazy";
 import Table from "./Table.vue";
 import Dialog from "./Dialog.vue";
@@ -137,11 +137,7 @@ const performance = computed(() => can("performance.view"));
           </button>
           <small>{{ unit(trend) }}</small>
         </div>
-        <Chart
-          v-if="trend.points?.some((p: any) => p.value != null)"
-          :data="trend"
-          :color="colors[0]"
-        />
+        <Chart v-if="hasTrend(trend)" :data="trend" :color="colors[0]" />
         <div v-else class="empty">{{ trend.source || "所选范围暂无采样" }}</div>
         <Dialog
           v-if="expanded"
@@ -150,11 +146,7 @@ const performance = computed(() => can("performance.view"));
           :title="trend.semantics"
           @close="expanded = false"
         >
-          <Chart
-            v-if="trend.points?.some((p: any) => p.value != null)"
-            :data="trend"
-            :color="colors[0]"
-          />
+          <Chart v-if="hasTrend(trend)" :data="trend" :color="colors[0]" />
           <div v-else class="empty">
             {{ trend.source || "所选范围暂无采样" }}
           </div>
@@ -210,7 +202,7 @@ const performance = computed(() => can("performance.view"));
         >
           <component :is="i === 0 ? Cpu : MemoryStick" />{{ s.semantics }}
           <Chart
-            v-if="s.points?.some((p: any) => p.value != null)"
+            v-if="hasTrend(s)"
             :data="s"
             small
             :color="colors[i === 0 ? 2 : 1]"

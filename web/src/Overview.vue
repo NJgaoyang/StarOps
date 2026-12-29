@@ -12,7 +12,13 @@ import {
 import { can, api, num, bytes, colors, label } from "./api";
 import { unitNotes } from "./work";
 import { date } from "./api";
-import { intervalLabel, validPeriods, format, unit } from "./trend.mjs";
+import {
+  hasTrend,
+  intervalLabel,
+  validPeriods,
+  format,
+  unit,
+} from "./trend.mjs";
 import FeComparison from "./FeComparison.vue";
 import EnginePanel from "./EnginePanel.vue";
 import Planning from "./Planning.vue";
@@ -213,12 +219,7 @@ async function partitions(r: any) {
         {{ format(s, s.summary.current ?? latencyLatest(s)?.value) }}
         <small>{{ unit(s) }}</small>
       </div>
-      <Chart
-        v-if="s.points.some((p: any) => p.value != null)"
-        :data="s"
-        small
-        :color="color(s)"
-      />
+      <Chart v-if="hasTrend(s)" :data="s" small :color="color(s)" />
       <div class="small muted" :title="s.source" v-else>{{ s.source }}</div>
       <small v-if="latencyLatest(s)"
         >最近 · {{ date(latencyLatest(s).at) }}</small
@@ -315,11 +316,7 @@ async function partitions(r: any) {
               P{{ p }}
             </button></Segments
           >
-          <Chart
-            :data="s"
-            :color="color(s)"
-            v-if="s.points.some((p: any) => p.value != null)"
-          />
+          <Chart :data="s" :color="color(s)" v-if="hasTrend(s)" />
           <div class="empty chart" v-else>{{ s.source }}</div>
           <button
             class="link"

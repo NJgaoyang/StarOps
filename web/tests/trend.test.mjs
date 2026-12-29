@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  gapBands,
+  gapLabel,
+  hasTrend,
   lineData,
   validPeriods,
   symbolSize,
@@ -95,4 +98,38 @@ test("零值与缺失分开计算，跨日与多档粒度", () => {
     assert.equal(gap.spans[0].end, Date.parse(at) + step * 1000);
     assert.equal(gap.spans[0].reasons[0], "暂无业务查询样本");
   }
+});
+
+test("多节点重叠时中断优先，补齐后背景消失，零值有效", () => {
+  const a = {
+    points: [
+      { value: 0 },
+      { recoveredGap: true },
+      { recoveredGap: true, value: 2 },
+    ],
+  };
+  const b = { points: [{}, { interrupted: true }, {}] };
+  for (const lines of [
+    [a, b],
+    [b, a],
+  ])
+    assert.deepEqual(gapBands(lines, 3), [null, "active", "recovered"]);
+  assert.equal(gapLabel(a.points[2]), "采集已恢复，历史数据不完整");
+  assert.equal(gapLabel(a.points[1]), "采集已恢复，历史数据缺失");
+  assert.equal(gapLabel(b.points[1]), "采集中断");
+  assert.ok(hasTrend(b));
+  assert.ok(hasTrend({ points: [{ recoveredGap: true }] }));
+  assert.ok(!hasTrend({ points: [{ quality: "GAP" }] }));
+  assert.deepEqual(gapBands([{ points: [{ value: 0 }] }], 1), [null]);
+});
+test("历史缺失保留原始原因，不能跨越故障绘制虚线", () => {
+  const points = [
+    { value: 1 },
+    { at: 15000, recoveredGap: true, reason: "采集请求超时" },
+    { value: 0 },
+  ];
+  assert.deepEqual(lineData(points, 15).links, []);
+  assert.deepEqual(missingPeriods(points, 15).spans[0].reasons, [
+    "采集已恢复，历史数据缺失 · 采集请求超时",
+  ]);
 });

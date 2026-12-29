@@ -1,4 +1,4 @@
-// 默认只读。--fixture 仅允许在独立、空白的 1.9.32 验证库中运行。
+// 默认只读。--fixture 仅允许在独立、空白的 1.9.33 验证库中运行。
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { origin, client, labHost } from "../../tests/api.mjs";
