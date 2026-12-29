@@ -34,6 +34,7 @@ class PollScheduler {
   @Autowired Queries queries;
   @Autowired AuditReader fileAudit;
   @Autowired Governance governance;
+  @Autowired Notifications notifications;
   @Autowired Optional<Simulation> fixture;
   final Map<String, Long> due = new ConcurrentHashMap<>();
   volatile boolean ready;
@@ -160,13 +161,16 @@ on duplicate key update last_ok=if(values(last_error) is null,now(3),last_ok),la
           c,
           key,
           target);
+      notifications.collector(c, key, target, false);
     } else if (error == null) {
-      db.run(
-          "update collector_gap set ended_at=now(3),recovered_at=now(3),status_code='RECOVERED'"
-              + " where cluster_id=? and collector_key=? and target_key=? and ended_at is null",
-          c,
-          key,
-          target);
+      int closed =
+          db.run(
+              "update collector_gap set ended_at=now(3),recovered_at=now(3),status_code='RECOVERED'"
+                  + " where cluster_id=? and collector_key=? and target_key=? and ended_at is null",
+              c,
+              key,
+              target);
+      if (closed > 0) notifications.collector(c, key, target, true);
     }
     db.run(
         "replace into capability values(?,?,?,?,null,?,now(3),now(3)+interval 3 minute)",
@@ -186,10 +190,11 @@ on duplicate key update last_ok=if(values(last_error) is null,now(3),last_ok),la
   void probe(String c, String k, String target, Checked call) {
     try {
       call.run();
-      mark(c, k, target, null);
     } catch (Exception e) {
       mark(c, k, target, error(e));
+      return;
     }
+    mark(c, k, target, null);
   }
 
   String error(Exception e) {

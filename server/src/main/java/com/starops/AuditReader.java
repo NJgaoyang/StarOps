@@ -2,7 +2,7 @@ package com.starops;
 
 import static com.starops.J.*;
 
-import java.nio.*;
+import java.io.*;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -219,20 +219,21 @@ order by n.cluster_id desc
         offset > attr.size() || old.containsKey("prefix") && !old.s("prefix").equals(hex(prefix));
     if (!reset && offset == attr.size()) return false;
     long start = reset ? 0 : offset;
-    ByteBuffer buf = ByteBuffer.allocate((int) Math.min(2 * 1024 * 1024, attr.size() - start));
+    boolean skipping = !reset && old.b("skipLong");
+    Window window;
     try (FileChannel channel =
         FileChannel.open(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)) {
       channel.position(start);
-      channel.read(buf);
+      window =
+          readWindow(
+              java.nio.channels.Channels.newInputStream(channel), attr.size() - start, skipping);
     }
     valid(
         generation.equals(
             Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS)
                 .fileKey()
                 .toString()));
-    int size = buf.position();
-    byte[] content = buf.array();
-    Parsed parsed = parseLines(nid, content, size, src.since());
+    Parsed parsed = window.parse(nid, src.since());
     int end = parsed.end();
     List<J> batch = parsed.rows();
     int malformed = parsed.malformed();
@@ -241,13 +242,13 @@ order by n.cluster_id desc
     int bad = malformed;
     db.atomic(
         () -> {
-          if (reset && hadCursor || bad > 0)
+          if (reset && hadCursor || bad > 0 || window.oversized())
             db.run(
                 "insert into collector_gap"
                     + " values(null,?,'audit_file',?,now(3),now(3),?,'OPEN',null)",
                 c,
                 nid,
-                reset ? "ROTATION" : "MALFORMED");
+                window.oversized() ? "AUDIT_LINE_LONG" : reset ? "ROTATION" : "MALFORMED");
           new AuditBatch(queries, c).save(batch);
           db.save(
               c,
@@ -255,6 +256,8 @@ order by n.cluster_id desc
               j(
                   "offset",
                   next,
+                  "skipLong",
+                  window.skipping(),
                   "generation",
                   generation,
                   "prefix",
@@ -264,6 +267,37 @@ order by n.cluster_id desc
           return null;
         });
     return next < attr.size();
+  }
+
+  static final int BLOCK = 2 * 1024 * 1024;
+  static final int MAX_LINE = 4 * BLOCK;
+
+  // At most one oversized record per window. Never decode the suffix of a discarded line.
+  record Window(byte[] data, int consumed, boolean oversized, boolean skipping) {
+    Parsed parse(String nid, long since) {
+      return consumed > 0
+          ? new Parsed(List.of(), consumed, 0)
+          : parseLines(nid, data, data.length, since);
+    }
+  }
+
+  static Window readWindow(InputStream in, long remaining, boolean skipping) throws IOException {
+    byte[] data = new byte[(int) Math.min(BLOCK, remaining)];
+    int pos = 0;
+    while (true) {
+      int n = data.length - pos;
+      if (in.readNBytes(data, pos, n) != n) throw new EOFException();
+      for (int i = pos; i < data.length; i++) {
+        if (data[i] != '\n') continue;
+        if (skipping) return new Window(data, i + 1, false, false);
+        // An extended read is only for the first line. Leave later records for the next batch.
+        return new Window(pos == 0 ? data : Arrays.copyOf(data, i + 1), 0, false, false);
+      }
+      if (skipping || data.length > MAX_LINE) return new Window(data, data.length, !skipping, true);
+      if (data.length == remaining) return new Window(data, 0, false, false);
+      pos = data.length;
+      data = Arrays.copyOf(data, (int) Math.min(remaining, Math.min(MAX_LINE + 1, pos + BLOCK)));
+    }
   }
 
   record Parsed(List<J> rows, int end, int malformed) {}
@@ -283,7 +317,7 @@ order by n.cluster_id desc
         }
         end = i + 1;
       }
-    if (end == 0 && size == 2 * 1024 * 1024) throw fail(422, "AUDIT_LINE_LONG");
+
     return new Parsed(batch, end, malformed);
   }
 }

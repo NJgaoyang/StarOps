@@ -932,7 +932,7 @@ class Desk {
         "mode",
         cfg.mode(),
         "version",
-        "1.9.31",
+        "1.9.32",
         "cluster",
         cl.s("name"),
         "note",

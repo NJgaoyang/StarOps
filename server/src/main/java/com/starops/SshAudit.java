@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Read only FE audit records. Never pass paths to a shell or persist unmasked log bytes. */
 final class SshAudit {
   private static final String FILE = "fe.audit.log";
-  private static final int LIMIT = 2 * 1024 * 1024;
+  private static final int LIMIT = AuditReader.BLOCK;
   private final ChannelSftp channel;
   private final String dir;
 
@@ -26,7 +26,7 @@ final class SshAudit {
     return d;
   }
 
-  private SshAudit(ChannelSftp channel, J host) throws Exception {
+  SshAudit(ChannelSftp channel, J host) throws Exception {
     this.channel = channel;
     String d = directory(host.s("auditDir"));
     if (!d.isEmpty()) {
@@ -108,15 +108,8 @@ final class SshAudit {
         ChannelSftp channel = (ChannelSftp) session.openChannel("sftp");
         channel.connect(4000);
         SshAudit source = new SshAudit(channel, host);
-        Log current = source.inspect(FILE);
-        if (reader != null)
-          source.scan(
-              reader,
-              c,
-              nid,
-              hex(List.of(host.s("address"), host.s("fingerprint"), source.dir)),
-              current);
-        return current.path();
+        return source.scan(
+            reader, c, nid, hex(List.of(host.s("address"), host.s("fingerprint"), source.dir)));
       } finally {
         watchdog.interrupt();
       }
@@ -194,9 +187,10 @@ final class SshAudit {
     return List.of();
   }
 
-  static int align(byte[] data) {
-    for (int i = 0; i < data.length; i++) if (data[i] == '\n') return i + 1;
-    throw fail(422, "AUDIT_LINE_LONG");
+  String scan(AuditReader reader, String c, String nid, String source) throws Exception {
+    Log current = inspect(FILE);
+    if (reader != null) scan(reader, c, nid, source, current);
+    return current.path();
   }
 
   private void scan(AuditReader reader, String c, String nid, String source, Log current)
@@ -217,6 +211,7 @@ final class SshAudit {
         db.count(
             "select cast(unix_timestamp(created_at)*1000 as unsigned) from sr_cluster where id=?",
             c);
+    boolean skipping = !first && !missing && cursor.b("skipLong");
     int budget = 4;
     for (Log log : logs) {
       if (log.size() == 0) {
@@ -228,24 +223,22 @@ final class SshAudit {
       if (tail) offset = log.size() - LIMIT - 1;
       while (offset < log.size()) {
         if (budget-- <= 0) return;
-        byte[] data =
-            bytes(
-                log.path(), offset, (int) Math.min(tail ? LIMIT + 1 : LIMIT, log.size() - offset));
-        if (tail) {
-          int skip = align(data);
-          offset += skip;
-          data = Arrays.copyOfRange(data, skip, data.length);
-          tail = false;
+        AuditReader.Window window;
+        try (InputStream in = channel.get(log.path(), null, offset)) {
+          // A first tail starts one byte before the historical window, inside an unknown line.
+          window = AuditReader.readWindow(in, log.size() - offset, skipping || tail);
         }
+        tail = false;
         Log after = inspect(name);
         check(
             after.size() >= log.size()
                 && Arrays.equals(log.prefix(), Arrays.copyOf(after.prefix(), log.prefix().length)),
             422,
             "SSH_AUDIT_READ");
-        AuditReader.Parsed batch = AuditReader.parseLines(nid, data, data.length, since);
+        AuditReader.Parsed batch = window.parse(nid, since);
         if (batch.end() == 0) break;
         offset += batch.end();
+        skipping = window.skipping();
         J next =
             j(
                 "source",
@@ -256,18 +249,20 @@ final class SshAudit {
                 hex(log.prefix()),
                 "offset",
                 offset,
+                "skipLong",
+                skipping,
                 "lastBatch",
                 batch.rows().size());
         boolean gap = missing;
         db.atomic(
             () -> {
-              if (gap || batch.malformed() > 0)
+              if (gap || batch.malformed() > 0 || window.oversized())
                 db.run(
                     "insert into collector_gap"
                         + " values(null,?,'audit_file',?,now(3),now(3),?,'OPEN',null)",
                     c,
                     nid,
-                    gap ? "ROTATION" : "MALFORMED");
+                    window.oversized() ? "AUDIT_LINE_LONG" : gap ? "ROTATION" : "MALFORMED");
               new AuditBatch(reader.queries, c).save(batch.rows());
               db.save(c, key, next);
               return null;
@@ -275,6 +270,7 @@ final class SshAudit {
         missing = false;
       }
       offset = 0;
+      skipping = false;
     }
   }
 }

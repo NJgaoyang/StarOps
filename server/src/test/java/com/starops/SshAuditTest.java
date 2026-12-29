@@ -36,8 +36,6 @@ class SshAuditTest {
             + "|IsQuery=true|State=EOF|Time=17|Stmt=select 中文 from activity|Digest=\n";
     byte[] data = (line + line.substring(0, 90)).getBytes(StandardCharsets.UTF_8);
     int length = line.getBytes(StandardCharsets.UTF_8).length;
-    assertEquals(length, SshAudit.align(data));
-    assertThrows(Fault.class, () -> SshAudit.align(new byte[128]));
     for (String id : List.of("1", "2", "3")) {
       var parsed = AuditReader.parseLines(id, data, data.length, t);
       assertEquals(length, parsed.end());

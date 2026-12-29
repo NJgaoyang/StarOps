@@ -70,6 +70,60 @@ class Notifications {
     };
   }
 
+  // Each open gap has a durable identity, including gaps carried across a restart.
+  void collector(String c, String key, String target, boolean recovered) {
+    J gap =
+        db.one(
+            """
+            select g.id, s.failure_count failures, s.last_error code, cl.display_name name
+            from collector_gap g join collector_state s using(cluster_id,collector_key,target_key)
+            join sr_cluster cl on cl.id=g.cluster_id
+            where g.cluster_id=? and g.collector_key=? and g.target_key=?
+            and (g.ended_at is null)=? order by g.id desc limit 1
+            """,
+            c,
+            key,
+            target,
+            !recovered);
+    if (gap == null || !recovered && gap.n("failures") < 3) return;
+    String source = "collector-" + gap.s("id");
+    J previous =
+        db.one(
+            "select state_code state from notify_outbox where cluster_id=? and dedup_key=?",
+            c,
+            hash(source));
+    if (recovered
+        ? previous == null || !in(previous.s("state"), "SENT", "SENDING", "PENDING", "RETRY")
+        : previous != null) return;
+    String description =
+        recovered
+            ? "采集已恢复"
+            : "采集连续失败 "
+                + gap.n("failures")
+                + " 次 · "
+                + Metrics.failureReason(gap.s("code"))
+                + " ("
+                + gap.s("code")
+                + ")";
+    String text =
+        gap.s("name")
+            + " · "
+            + (key.equals("audit") ? "SQL 审计" : key)
+            + " · 目标 "
+            + target
+            + " · "
+            + description;
+    db.atomic(
+        () ->
+            enqueue(
+                c,
+                "NODE",
+                recovered ? source + "-recovered" : source,
+                recovered ? "RECOVERY" : "CRITICAL",
+                text,
+                false));
+  }
+
   String enqueue(
       String c, String topic, String source, String severity, String text, boolean test) {
     valid(TOPICS.contains(topic));
@@ -107,7 +161,9 @@ insert into notify_outbox(cluster_id,dedup_key,source_type,source_key,payload_ma
 values(?,?,?,?,?,?,0,?,0,?,now(3)) on duplicate key update id=last_insert_id(id)
 """,
         c,
-        hash(v.n("version") + ":" + topic + ":" + bucket),
+        source.startsWith("collector-")
+            ? hash(source)
+            : hash(v.n("version") + ":" + topic + ":" + bucket),
         topic,
         source,
         json(

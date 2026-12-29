@@ -47,7 +47,7 @@ const help: Record<string, string> = {
   SSH_AUDIT_MULTIPLE: "找到多个日志目录，请在主机 SSH 中指定当前 FE 的目录",
   SSH_AUDIT_DENIED: "请检查目录和日志读取权限，使用真实路径，避免符号链接",
   SSH_AUDIT_READ: "读取审计日志失败，请检测 SFTP 连接及日志轮转情况",
-  AUDIT_LINE_LONG: "单条日志超过 2 MB，请检查 FE 审计日志",
+  AUDIT_LINE_LONG: "审计日志单行超出读取限制，请检查采集版本及日志",
   SSH_LOGIN: "SSH 认证失败，请检查账号、密码或私钥",
   SSH_HOST_KEY: "SSH 指纹变化，请核实主机身份后重新读取",
   SSH_READ: "读取失败，请检查私钥格式和主机 /proc 读取权限",

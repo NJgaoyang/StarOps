@@ -524,6 +524,7 @@ select 1 present where exists(select 1 from latency_distribution
           "采集请求超时";
       case "IOException", "ConnectException", "SSH_CONNECT" -> "采集连接异常";
       case "DENIED", "SSH_AUDIT_DENIED" -> "采集账号权限不足";
+      case "AUDIT_LINE_LONG" -> "审计日志单行超出采集器读取限制";
       case "SSH_LOGIN" -> "SSH 登录失败";
       case "SSH_HOST_KEY" -> "SSH 主机指纹校验失败";
       case "SSH_AUDIT_NOT_FOUND" -> "未找到 FE 审计日志";

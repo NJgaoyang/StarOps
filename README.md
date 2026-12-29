@@ -2,11 +2,15 @@
 
 StarOps 是面向 DBA、运维和数据开发人员的中文 Web 控制台。你可以在同一处接入多个 StarRocks 集群，查看查询延迟与资源趋势，定位慢 SQL，管理各 FE 上的会话，并追踪告警和运维操作。
 
-[下载 1.9.31 安装包](https://github.com/NJgaoyang/StarOps/releases/download/v1.9.31/starops-1.9.31-linux.tar.gz) · [版本更新](https://github.com/NJgaoyang/StarOps/releases/tag/v1.9.31) · [快速部署](#快速部署) · [接入集群](#接入集群) · [升级与备份](#升级与备份)
+[下载 1.9.32 安装包](https://github.com/NJgaoyang/StarOps/releases/download/v1.9.32/starops-1.9.32-linux.tar.gz) · [版本更新](https://github.com/NJgaoyang/StarOps/releases/tag/v1.9.32) · [快速部署](#快速部署) · [接入集群](#接入集群) · [升级与备份](#升级与备份)
 
 ![StarOps 集群总览，展示业务 QPS、查询延迟 P95、连接数、FE 和 BE 在线情况、主机资源与活动告警](docs/images/cluster-overview.png)
 
 *StarOps 1.9.31 集群总览实机截图，集群名称和主机地址已替换为示例值。*
+
+## 1.9.32 更新
+
+修复 FE 审计日志超长单行阻塞。保留原管理库与日志来源后自动续读，单条超过 8 MiB 的日志会登记缺口并跳过。同一目标的采集器连续失败 3 次时，通过钉钉「节点状态」发送严重通知。详见[采集配置](docs/CONFIG-1.9.32.md#采集持续失败通知)。
 
 ## 主要功能
 
@@ -37,18 +41,18 @@ CREATE DATABASE starops CHARACTER SET utf8mb4;
 
 ### 2. 下载安装包
 
-用运行 StarOps 的账号进入可写的安装目录，下载 [Linux 安装包](https://github.com/NJgaoyang/StarOps/releases/download/v1.9.31/starops-1.9.31-linux.tar.gz) 和 [SHA-256 校验文件](https://github.com/NJgaoyang/StarOps/releases/download/v1.9.31/starops-1.9.31-linux.tar.gz.sha256)。离线部署可将这两个文件复制到目标服务器后从校验步骤开始。
+用运行 StarOps 的账号进入可写的安装目录，下载 [Linux 安装包](https://github.com/NJgaoyang/StarOps/releases/download/v1.9.32/starops-1.9.32-linux.tar.gz) 和 [SHA-256 校验文件](https://github.com/NJgaoyang/StarOps/releases/download/v1.9.32/starops-1.9.32-linux.tar.gz.sha256)。离线部署可将这两个文件复制到目标服务器后从校验步骤开始。
 
 ```bash
 set -e
-base=https://github.com/NJgaoyang/StarOps/releases/download/v1.9.31
-pkg=starops-1.9.31-linux.tar.gz
+base=https://github.com/NJgaoyang/StarOps/releases/download/v1.9.32
+pkg=starops-1.9.32-linux.tar.gz
 curl -fLO "$base/$pkg"
 curl -fLO "$base/$pkg.sha256"
 sha256sum -c "$pkg.sha256"
-test ! -e starops-1.9.31-linux
+test ! -e starops-1.9.32-linux
 tar -xzf "$pkg"
-cd starops-1.9.31-linux
+cd starops-1.9.32-linux
 ```
 
 ### 3. 配置并启动
@@ -102,15 +106,15 @@ STAROPS_ORIGIN=https://ops.example.org
 
 ## 升级与备份
 
-以 1.9.30 升级到 1.9.31 为例。使用原服务账号，确保新旧目录在同一文件系统，并已安装 MySQL 8 客户端。先按[第 2 步](#2-下载安装包)在旧目录旁解压新版本，然后返回上级目录（`cd ..`），**不要覆盖旧目录，也不要提前编辑或启动新版**。
+以 1.9.31 升级到 1.9.32 为例。使用原服务账号，确保新旧目录在同一文件系统，并已安装 MySQL 8 客户端。先按[第 2 步](#2-下载安装包)在旧目录旁解压新版本，然后返回上级目录（`cd ..`），**不要覆盖旧目录，也不要提前编辑或启动新版**。
 
 暂停新任务，确认在途操作已结束。以下命令在新旧目录的共同父目录执行。
 
 ```bash
 set -e
-old="$PWD/starops-1.9.30-linux"
-new="$PWD/starops-1.9.31-linux"
-backup="$PWD/backup-before-1.9.31-$(date +%Y%m%d-%H%M%S)"
+old="$PWD/starops-1.9.31-linux"
+new="$PWD/starops-1.9.32-linux"
+backup="$PWD/backup-before-1.9.32-$(date +%Y%m%d-%H%M%S)"
 "$old/bin/stop.sh"
 "$old/bin/backup.sh" "$backup"
 (cd "$backup" && sha256sum -c SHA256SUMS)
@@ -122,10 +126,10 @@ cd "$new"
 
 升级会沿用原配置、密钥、监听端口和元数据库。请核对审计目录及挂载路径，确认备份可恢复，再执行 `./bin/start.sh` 和 `./bin/status.sh`。由 systemd 托管时，使用服务管理命令启停，并更新服务路径。新旧实例不能同时使用同一元数据库。
 
-早期外部数据目录迁移、北京时间迁移及回退步骤见[部署与升级手册](docs/DEPLOY-1.9.31.md#5-升级已有实例)。
+早期外部数据目录迁移、北京时间迁移及回退步骤见[部署与升级手册](docs/DEPLOY-1.9.32.md#5-升级已有实例)。
 
 ## 从源码构建
 
 准备 Linux x86_64、JDK 21、Node.js 22.12+、npm 和 unzip。在仓库根目录执行 `./package.sh`。脚本使用 Maven Wrapper，自动生成接口类型、执行测试、构建前后端并生成 Linux 安装包和校验文件。
 
-[部署与运维手册](docs/DEPLOY-1.9.31.md) · [配置说明](docs/CONFIG-1.9.31.md) · [OpenAPI 接口定义](contracts/openapi.json)
+[部署与运维手册](docs/DEPLOY-1.9.32.md) · [配置说明](docs/CONFIG-1.9.32.md) · [OpenAPI 接口定义](contracts/openapi.json)
